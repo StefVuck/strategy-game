@@ -209,7 +209,7 @@
 <section class="step" data-cam='{"at":"V","dx":2,"L":4,"p":42,"st":0,"vgrow":0.7,"build":1,"craft":1,"families":1}'>
   <div class="page">
     <h3>It runs itself</h3>
-    <p class="drop">Nothing in the Hearth stops when you look away. Every village, yours included, is run by the same logic that runs the computer&rsquo;s settlements: needs, jobs, orders and a set of simple rules. When you leave, that logic takes over, and every villager is still simulated in full.</p>
+    <p class="drop">Nothing in the Hearth stops when you look away. Every village, yours included, is run by the same logic that runs the computer&rsquo;s settlements: needs, jobs, orders and a set of simple rules. When you leave, that logic takes over. Up close every villager is simulated in full; further away the village can be run in aggregate, and the people are filled back in when you return.</p>
     <p>If you want more say, you can write your own rules, and they run in every one of your villages from then on:</p>
     <ul class="rules">
       <li><b>When</b> firewood falls below 40, <b>move</b> two people to woodcutting.</li>
@@ -241,7 +241,7 @@
   <div class="page">
     <h3>Plots, not people</h3>
     <p class="drop">From this height the villagers are too small to follow, and you are no longer asked to. The unit of play becomes the household and its plot: a cottage, a strip of field, a trade. You zone land, assign fields to crops, and set what the village should be working on this season.</p>
-    <p>Individual needs are still simulated underneath, but they surface as averages and warnings: <em>Ashford is short of firewood</em>, rather than <em>Hild is cold</em>. Scroll into any village and the same people are there, doing the same things.</p>
+    <p>Needs surface as averages and warnings: <em>Ashford is short of firewood</em>, rather than <em>Hild is cold</em>. Out of sight, a village may be simulated as its parcels and totals rather than as people. Scroll back into it and the village is filled in again, consistent with those totals if not identical to what you left.</p>
   </div>
 </section>
 
@@ -341,19 +341,20 @@
 <section class="step" data-cam='{"at":"V","dx":-2,"L":3,"p":44,"st":0,"vgrow":1,"grow":1,"dim":0.45}'>
   <div class="page wide">
     <h3>How this fits what we already have</h3>
-    <p>ADR 0027 already sketches tiers of play that zoom out as the game goes on (Band, Settlement, Region, Nation), with the full detail always simulated and lower tiers run by automation. This proposal is close to that, with two changes: three familiar distances instead of four tiers, and a span of history shrunk from ancient-to-modern (ADR 0020) to medieval-to-railway, with a short craft tree rather than a march through ages. ADR 0020 would need amending.</p>
+    <p>ADR 0027 already sketches tiers of play that zoom out as the game goes on (Band, Settlement, Region, Nation), with the full detail always simulated and lower tiers run by automation. This proposal is close to that, with three changes: detail is simulated only where it matters, three familiar distances instead of four tiers, and a span of history shrunk from ancient-to-modern (ADR 0020) to medieval-to-railway, with a short craft tree rather than a march through ages. ADR 0020 would need amending.</p>
     <h3>Decided so far</h3>
     <ul>
       <li>One continuous world and one camera. No modes, and nothing in the world appears or vanishes with the zoom.</li>
       <li>Other people exist from the start and can be met from the start.</li>
       <li>Land is parcelled, parcels nest, and the parcel kinds follow whatever rules the game has.</li>
       <li>Simulation, worldgen and rendering are separate layers; the parchment map is one renderer of several.</li>
-      <li>Everything stays simulated, run by the same logic as computer players, with optional rules you can write.</li>
+      <li>Every settlement is run by the same logic as computer players, with optional rules you can write.</li>
+      <li>Full detail only where someone is looking or something is happening. Elsewhere parcels run in aggregate, and the world need not be exactly as you left it when you look back.</li>
       <li>A basic craft tree for buildings and items, but no change of age.</li>
     </ul>
     <h3>Where I would push back</h3>
     <p><b>Continuous should not mean flat.</b> If you can do everything at every distance, a realm of forty villages asks for forty villages of attention. Something still has to grow with you: a steward, governors, rules. The zoom is continuous, but what you are offered at each distance should not be.</p>
-    <p><b>Simulating everyone has a cost.</b> Thousands of named people across a continent, deterministically, is a lot. Parcels could be the unit that gets simulated in aggregate when no person in it is being looked at, but that quietly breaks &ldquo;the world doesn&rsquo;t change when you look&rdquo;. We should decide which promise we keep before building either.</p>
+    <p><b>Aggregate needs a contract.</b> Running unwatched parcels in aggregate is what makes a continent of people affordable, but it has to be deterministic and its totals have to survive the round trip: if Ashford had 40 logs and 12 people when you left, it should still add up when the detail is filled back in. Otherwise players will learn to stare at a village to keep it healthy.</p>
     <p><b>Any renderer means a rich simulation.</b> A close-up village view needs walking people, carried logs and half-built roofs. If the simulation only exposes parcels and totals, only map-style renderers will ever be possible. The data model has to be designed for the closest view we want, not the furthest.</p>
     <p><b>Real time or turns gets sharper.</b> With one continuous camera there is no natural seam to switch from real time at the fire to ADR 0007&rsquo;s simultaneous turns on the map. This needs deciding early.</p>
   </div>
