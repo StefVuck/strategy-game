@@ -222,7 +222,7 @@
 <section class="step" data-cam='{"at":"V","dx":2,"L":4,"p":42,"st":0,"vgrow":0.7,"build":1,"craft":1,"families":1}'>
   <div class="page">
     <h3>It runs itself</h3>
-    <p class="drop">Nothing in the Hearth stops when you look away. Every village, yours included, is run by the same logic that runs the computer&rsquo;s settlements: needs, jobs, orders and a set of simple rules. When you leave, that logic takes over. Up close every villager is simulated in full; further away the village can be run in aggregate, and the people are filled back in when you return.</p>
+    <p class="drop">Nothing in the Hearth stops when you look away. Every village, yours included, is run by the same logic that runs the computer&rsquo;s settlements: needs, jobs, orders and a set of simple rules. When you leave, that logic takes over. Where something is happening, or you have put your attention, every villager is simulated in full; a quiet village can be run in aggregate, and its people filled back in when it matters again.</p>
     <p>If you want more say, you can write your own rules, and they run in every one of your villages from then on:</p>
     <ul class="rules">
       <li><b>When</b> firewood falls below 40, <b>move</b> two people to woodcutting.</li>
@@ -254,7 +254,7 @@
   <div class="page">
     <h3>Plots, not people</h3>
     <p class="drop">From this height the villagers are too small to follow, and you are no longer asked to. The unit of play becomes the household and its plot: a cottage, a strip of field, a trade. You zone land, assign fields to crops, and set what the village should be working on this season.</p>
-    <p>Needs surface as averages and warnings: <em>Ashford is short of firewood</em>, rather than <em>Hild is cold</em>. Out of sight, a village may be simulated as its parcels and totals rather than as people. Scroll back into it and the village is filled in again, consistent with those totals if not identical to what you left.</p>
+    <p>Needs surface as averages and warnings: <em>Ashford is short of firewood</em>, rather than <em>Hild is cold</em>. A quiet village may be simulated as its parcels and totals rather than as people, and filled in again when something happens there or you take it in hand.</p>
   </div>
 </section>
 
@@ -283,7 +283,7 @@
       <li><b>Greyhollow:</b> never fell the Grey Wood, whatever the realm wants.</li>
       <li><b>Ashford:</b> market day every third day; the rest is up to you, by hand.</li>
     </ul>
-    <p>This is how the important places get micromanaged and the rest get left alone. Keep your hands on the trade town and let the five villages feeding it run on realm rules. The villages nobody overrides or watches are also the cheapest to simulate, because they can run in aggregate.</p>
+    <p>This is how the important places get micromanaged and the rest get left alone. Keep your hands on the trade town and let the five villages feeding it run on realm rules. The villages nobody has taken in hand are also the cheapest to simulate, because they can run in aggregate.</p>
   </div>
 </section>
 
@@ -396,6 +396,21 @@
   </div>
 </section>
 
+<section class="step" data-cam='{"at":"V","dx":2,"L":5,"p":40,"st":0,"vgrow":1,"build":1,"craft":1,"families":1,"labels":1,"trader":1,"dim":0.2}'>
+  <div class="page wide">
+    <h3>Under the hood: one table</h3>
+    <p class="drop">Everything in this book, from Edda&rsquo;s hunger to Aelwyn&rsquo;s loyalty to a lordship&rsquo;s villages, is rows in one table. Each thing in the world is an entity; what it has are components; rules are systems that run over the table in a fixed order, every tick.</p>
+    <table class="arc ecs">
+      <tr><th>Edda</th><td>Needs &middot; Job &middot; Home &middot; Carrying &middot; Traits</td></tr>
+      <tr><th>Aelwyn</th><td>Needs &middot; Office (reeve of Greyhollow) &middot; Temperament &middot; Loyalty</td></tr>
+      <tr><th>Greyhollow</th><td>Parcel &middot; Stock &middot; Report &middot; Rules &middot; Sworn to (Ashford)</td></tr>
+      <tr><th>Osric&rsquo;s road</th><td>Route &middot; Condition &middot; Traffic</td></tr>
+    </table>
+    <p>A new idea is a new component and a system, not a new subsystem, which is what makes the game a sandbox for ideas. The table is integers only, runs the same on every machine and replays exactly, which is what networking, saves and desync checks need. Rendering only reads it. Animation, smoke, villagers walking smoothly between ticks: that is all client-side and can be as fuzzy as it likes.</p>
+    <p><b>One consequence.</b> If the camera is presentation, it cannot change the simulation. So &ldquo;run in aggregate when nobody is looking&rdquo; has to become &ldquo;when nothing is happening, or nobody has taken it in hand&rdquo;, and taking a village in hand is a command every machine sees, not a zoom.</p>
+  </div>
+</section>
+
 <section class="step" data-cam='{"at":"V","dx":-2,"L":3,"p":44,"st":0,"vgrow":1,"grow":1,"dim":0.45}'>
   <div class="page wide">
     <h3>How this fits what we already have</h3>
@@ -409,7 +424,8 @@
       <li>Realms are webs of allegiance, not territory: villages swear to lords and lords to crowns, until railways harden them into states.</li>
       <li>Automation through bureaucracy: your rules are carried out by appointed people whose temperament follows from loyalty, scarcity and connection to the realm, and who also write the reports you read.</li>
       <li>Every settlement is run by the same logic as computer players, with optional rules you can write.</li>
-      <li>Full detail only where someone is looking or something is happening. Elsewhere parcels run in aggregate, and the world need not be exactly as you left it when you look back.</li>
+      <li>Full detail only where something is happening or a player has taken a place in hand. Elsewhere parcels run in aggregate, and the world need not be exactly as you left it.</li>
+      <li>The simulation is a table of entities and components with systems run in a fixed order, deterministic and float-free (ADR 0004). Presentation is client-side only and free to be fuzzy.</li>
       <li>A basic craft tree for buildings and items, but no change of age.</li>
       <li>A whole game is one sitting of one to two hours, on a fresh world each time.</li>
     </ul>
