@@ -29,6 +29,9 @@ pub struct ViewerApp {
     show_panel: bool,
     /// The world view: its camera and the renderer that draws it.
     cam: Option<Camera>,
+    /// The camera as last drawn: while it holds still and nothing is pressed, frames slow to
+    /// `IDLE_FRAME` (only smoke and water move).
+    drawn_cam: Option<Camera>,
     cdlod: CdlodRenderer,
     cdlod_texture: Option<egui::TextureId>,
     cdlod_loaded: bool,
@@ -59,6 +62,8 @@ pub struct ViewerApp {
 }
 
 /// Signaling server used unless the page URL gives `?signal=`.
+/// Time between frames while the view is idle.
+const IDLE_FRAME: std::time::Duration = std::time::Duration::from_millis(50);
 const DEFAULT_SIGNAL: &str = "wss://strategy-game-signaling.benwillis03.workers.dev";
 
 /// A value from the page's query string (`?signal=…&room=…`); none natively.
@@ -126,6 +131,7 @@ impl ViewerApp {
             status: String::new(),
             show_panel: true,
             cam: None,
+            drawn_cam: None,
             cdlod: CdlodRenderer::new(&rs.device, ScaleConfig::default()),
             cdlod_texture: None,
             cdlod_loaded: false,
@@ -771,7 +777,13 @@ impl ViewerApp {
                     });
                 });
         }
-        ui.ctx().request_repaint();
+        let pressed = ui.input(|i| i.pointer.any_down() || !i.keys_down.is_empty());
+        if pressed || self.drawn_cam != Some(cam) {
+            ui.ctx().request_repaint();
+        } else {
+            ui.ctx().request_repaint_after(IDLE_FRAME);
+        }
+        self.drawn_cam = Some(cam);
     }
 
     /// Clicks on the hovered parcel (and G) become sim actions; the sim decides whether

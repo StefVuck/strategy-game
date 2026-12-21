@@ -33,6 +33,8 @@ pub(super) struct Forest {
     prop_cs_bgl: wgpu::BindGroupLayout,
     prop_sites_pipeline: wgpu::ComputePipeline,
     prop_sites_buf: wgpu::Buffer,
+    house_cs_bgl: wgpu::BindGroupLayout,
+    house_floors_pipeline: wgpu::ComputePipeline,
     smoke_pipeline: wgpu::RenderPipeline,
     pub(super) part_args_buf: wgpu::Buffer,
     parts_buf: wgpu::Buffer,
@@ -205,6 +207,22 @@ impl Forest {
             compilation_options: Default::default(),
             cache: None,
         });
+        let house_cs_bgl = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("cdlod house floors bgl"),
+            entries: &[storage_rw_entry(6)],
+        });
+        let house_floors_pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("cdlod house floors pipeline"),
+            layout: Some(&device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+                label: Some("cdlod house floors layout"),
+                bind_group_layouts: &[Some(&scene_bgl), Some(&house_cs_bgl)],
+                immediate_size: 0,
+            })),
+            module: &forest_shader,
+            entry_point: Some("cs_house_floors"),
+            compilation_options: Default::default(),
+            cache: None,
+        });
         let prop_sites_buf = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("cdlod prop sites"),
             size: (1 + PROP_SIDE * PROP_SIDE) as u64 * 32,
@@ -253,6 +271,8 @@ impl Forest {
             prop_cs_bgl,
             prop_sites_pipeline,
             prop_sites_buf,
+            house_cs_bgl,
+            house_floors_pipeline,
             smoke_pipeline,
             part_args_buf,
             parts_buf,
@@ -275,6 +295,7 @@ impl Forest {
         encoder: &mut wgpu::CommandEncoder,
         scene_bg: &wgpu::BindGroup,
         v: &ForestView,
+        house_buf: &wgpu::Buffer,
         prof: &Option<GpuTimes>,
     ) -> (wgpu::BindGroup, bool) {
         let ForestView {
@@ -407,6 +428,22 @@ impl Forest {
                 cpass.dispatch_workgroups(1, 1, 1);
             }
             self.cached_parts_key = parts_key;
+        }
+
+        if house_count > 0 {
+            let bg = device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("cdlod house floors bg"),
+                layout: &self.house_cs_bgl,
+                entries: &[wgpu::BindGroupEntry { binding: 6, resource: house_buf.as_entire_binding() }],
+            });
+            let mut cpass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("cdlod house floors pass"),
+                timestamp_writes: None,
+            });
+            cpass.set_pipeline(&self.house_floors_pipeline);
+            cpass.set_bind_group(0, scene_bg, &[]);
+            cpass.set_bind_group(1, &bg, &[]);
+            cpass.dispatch_workgroups(house_count.div_ceil(64), 1, 1);
         }
 
         if half_width_m <= 2_800.0 {

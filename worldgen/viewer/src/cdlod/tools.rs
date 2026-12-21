@@ -408,6 +408,8 @@ pub fn run_sweep(args: &[String]) -> Result<(), String> {
     }))
     .map_err(|e| format!("no device: {e}"))?;
     let mut renderer = CdlodRenderer::new(&device, scale);
+    // `CDLOD_TIME=<s>` holds time still, so two sweeps can be compared pixel for pixel.
+    renderer.time_override_s = std::env::var("CDLOD_TIME").ok().and_then(|t| t.parse().ok());
     renderer.load_world(&device, &queue, &world);
 
     for line in shots

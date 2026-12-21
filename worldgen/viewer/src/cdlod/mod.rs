@@ -1014,6 +1014,7 @@ impl CdlodRenderer {
                 focus_local,
                 top_m: self.max_ground_in(tile_rect) + FOREST_TOP_M + 40.0,
             },
+            &house_buf,
             &self.prof,
         );
 

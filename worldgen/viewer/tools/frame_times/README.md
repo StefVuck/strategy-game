@@ -37,3 +37,13 @@ half_width_m  still  zoom 1%  pan small  pan large  turn 1 deg  still after
          300  100.0    110.0      105.0      120.0       115.0        100.0
         1500  200.0    210.0      205.0      230.0       220.0        200.0
 ```
+
+## Same picture?
+
+A change meant only to save time should leave every frame as it was. The sweep follows the
+clock (smoke and water move), so hold time still with `CDLOD_TIME=0` and compare the images
+of two sweeps of one shot list, before and after:
+
+```bash
+CDLOD_TIME=0 worldgen/viewer/target/release/worldgen-viewer --cdlod-sweep shots.txt before continents 42 960 540
+```

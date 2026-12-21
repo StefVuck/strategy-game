@@ -31,8 +31,8 @@ fn house_frame(h: HouseF) -> HouseFrame {
     let hx = f.along * h.pos_yaw.w * 0.5;
     let hz = f.across * h.dims.x * 0.5;
     let o = u.origin.xz;
-    // A fragment gets the floor from its vertex (seed.w = 1), so the ground is evaluated once
-    // per house corner, not per pixel.
+    // `cs_house_floors` finds the floor once a frame (seed.w = 1), so the ground is not
+    // evaluated again for every corner of the house, its shadow and each puff of its smoke.
     if h.seed.w == 1u {
         f.floor_y = bitcast<f32>(h.seed.y);
     } else {
@@ -40,6 +40,20 @@ fn house_frame(h: HouseF) -> HouseFrame {
             + ground_at(f.c - hx + hz + o) + ground_at(f.c - hx - hz + o)) * 0.25;
     }
     return f;
+}
+
+// Each house's three vec4s (`HouseInst` in mod.rs): pos_yaw, dims, seed.
+@group(1) @binding(6) var<storage, read_write> houses_out: array<vec4<u32>>;
+
+@compute @workgroup_size(64)
+fn cs_house_floors(@builtin(global_invocation_id) gid: vec3<u32>) {
+    let i = gid.x * 3u;
+    if i + 2u >= arrayLength(&houses_out) {
+        return;
+    }
+    let seed = houses_out[i + 2u];
+    let h = HouseF(bitcast<vec4<f32>>(houses_out[i]), bitcast<vec4<f32>>(houses_out[i + 1u]), vec4<u32>(seed.x, 0u, 0u, 0u));
+    houses_out[i + 2u] = vec4<u32>(seed.x, bitcast<u32>(house_frame(h).floor_y), seed.z, 1u);
 }
 
 fn to_house(p: vec3<f32>, f: HouseFrame) -> vec3<f32> {

@@ -85,8 +85,8 @@ fn box_corner(k: u32) -> vec2<f32> {
     return c[k];
 }
 
-// A screen box round the world box `lo..hi` under `vp`, padded by a dab and a pixel of
-// `size` (a dab whose centre is inside the object can reach past its outline).
+// A screen box round the world box `lo..hi` under `vp`, padded by half a dab and a pixel of
+// `size` (a dab whose centre is inside the object reaches half a dab past its outline).
 fn screen_box(vp: mat4x4<f32>, lo: vec3<f32>, hi: vec3<f32>, k: u32, size: vec2<f32>) -> vec4<f32> {
     var mn = vec3<f32>(1e9);
     var mx = vec3<f32>(-1e9);
@@ -101,7 +101,7 @@ fn screen_box(vp: mat4x4<f32>, lo: vec3<f32>, hi: vec3<f32>, k: u32, size: vec2<
         mn = min(mn, n);
         mx = max(mx, n);
     }
-    let pad = 2.0 * (ART_PX + 1.0) / size;
+    let pad = 2.0 * (ART_PX * 0.5 + 1.0) / size;
     mn = vec3<f32>(mn.xy - pad, mn.z);
     mx = vec3<f32>(mx.xy + pad, mx.z);
     if any(mx.xy < vec2<f32>(-1.0)) || any(mn.xy > vec2<f32>(1.0)) || mx.z < 0.0 || mn.z > 1.0 {

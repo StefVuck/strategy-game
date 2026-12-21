@@ -14,7 +14,7 @@ pub const PITCH_DEG: f32 = 36.0;
 /// Where a new world opens: the settlement, this close.
 pub const HOME_HALF_W_M: f32 = 300.0;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Camera {
     /// The point looked at (ground plane; height is ignored).
     pub target: DVec3,
