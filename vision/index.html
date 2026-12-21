@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth, Manor, Realm: a direction for the game</title>
+<meta name="claude:search" content="A scrollable storybook proposing how a strategy game grows in three stages: a village colony sim, a settlement builder and a grand strategy map. A pixel-art world is generated in the browser and the camera rises from villagers to a parchment map as you scroll. Like a scrollytelling explainer or game design pitch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="loading">Growing a world&hellip;</div>
+
+<header class="gauge" aria-hidden="true">
+  <div class="track"><b class="mk" data-l="7">Hearth</b><b class="mk" data-l="1.1">Manor</b><b class="mk" data-l="0.46">Realm</b><i class="cursor"></i></div>
+  <div class="span"></div>
+</header>
+
+<div id="card">
+  <div class="top"><canvas width="64" height="76"></canvas><div><div class="name"></div><div class="role"></div><div class="traits"></div></div></div>
+  <div class="bars">
+    <label>Food</label><div><i class="food"></i></div>
+    <label>Warmth</label><div><i class="warmth"></i></div>
+    <label>Rest</label><div><i class="rest"></i></div>
+  </div>
+  <div class="task"></div>
+  <div class="thought"></div>
+</div>
+
+<div id="labour">
+  <h4>Jobs in the village</h4>
+  <table><tbody></tbody></table>
+  <p>Press + or &minus; to move people between jobs.</p>
+</div>
+
+<aside id="hud">
+  <div id="eye"></div>
+  <div id="panel"></div>
+</aside>
+
+<main>
+
+<section class="step cover" data-cam='{"at":"V","dx":-6,"dy":4,"L":3,"p":42,"st":0,"dim":0.35,"vgrow":0.4}'>
+  <div class="title">
+    <p class="kicker">A proposal for the direction of the game</p>
+    <h1>Hearth, Manor, Realm</h1>
+    <p class="sub">One world, one camera, one continuous game. You stand further back as your people need you less.</p>
+    <p class="scroll">Scroll to begin</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"WORLD","L":0.42,"p":90,"st":2,"dim":0}'>
+  <div class="page">
+    <h2>Prologue</h2>
+    <p class="drop">Every empire on this map started at a fire. The idea of this book is that the game should let you live through that whole climb in one sitting: from a handful of named people trying to get through their first winter, to a sovereign drawing railways across a continent.</p>
+    <p>The world below is generated once and never changes. What changes is how far away from it you stand, and so what you are able to care about. There are no modes to switch between: the gauge at the top of the page is a zoom, not a chapter.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"WORLD","L":0.42,"p":90,"st":2}'>
+  <div class="page">
+    <h3>Three distances, one world</h3>
+    <p>There are three familiar distances to stand at, each borrowing from a genre that already does it well. They are landmarks on one zoom, not stages with walls between them.</p>
+    <ol class="stages">
+      <li><b>Hearth.</b> Close enough to see names. A colony sim in the spirit of Stonehearth and Banished: a few villagers, their needs, and whatever can be gathered within a walk.</li>
+      <li><b>Manor.</b> Far enough to see villages. Plots, households, new settlements and the roads between them, in the spirit of Manor Lords.</li>
+      <li><b>Realm.</b> Far enough to see allegiances. Lords, the villages sworn to them, rivals and the routes that hold it all together, in the spirit of Civilization and Crusader Kings.</li>
+    </ol>
+    <p>Nothing in the world switches on or off as you move between them. A trader can walk into your village on the first morning; a rival lord exists before you can see their villages. What grows with you is how much you can usefully ask for at once.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"MANOR","L":0.62,"p":72,"st":1,"grow":0.6}'>
+  <div class="page">
+    <h3>A game in an evening</h3>
+    <p class="drop">A whole game, from the first fire to the first train, should fit in one sitting of one to two hours. Every world is new, so the next evening is a different game rather than the same one continued.</p>
+    <table class="arc">
+      <tr><th>0&ndash;30 min</th><td>The fire. Two or three winters with people you know by name.</td></tr>
+      <tr><th>30&ndash;60 min</th><td>A second and third village, reeves, the first realm rules, the neighbours&rsquo; roads meeting yours.</td></tr>
+      <tr><th>60&ndash;100 min</th><td>Borders, rivals and trade routes, then canals and the railway.</td></tr>
+    </table>
+    <p>These are rough marks, not gates: a cautious player stays at the fire longer, an ambitious one leaves early. What keeps it to an evening is the clock. Time runs faster the more you hold, so a season at the fire takes minutes and by the end a year passes in one. Zooming in never slows time, otherwise players would watch a village just to buy time.</p>
+  </div>
+</section>
+
+<section class="step chapter" data-cam='{"at":"V","dx":0,"dy":2,"L":6,"p":36,"st":0,"dim":0.25}'>
+  <div class="title">
+    <p class="kicker">Close in</p>
+    <h2>The Hearth</h2>
+    <p class="sub">Seven people, one fire, and a river.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","L":8,"p":36,"st":0,"labels":1}'>
+  <div class="page">
+    <h3>Everyone has a name</h3>
+    <p class="drop">The game opens close to the ground, in a low three-quarter view where the villagers are the biggest things on screen. There are only a few of them, and each one matters: Edda and Osric fell trees, Wynn forages, Hild carries water up from the river, Bran builds, Cuthbert breaks stone, and old Aelf keeps the fire.</p>
+    <p>The Hearth takes its cues from colony builders such as Banished and Stonehearth: a handful of people, a hard landscape, and the slow work of turning one into a home for the other.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"TRADER","dx":-6,"L":6,"p":38,"st":0,"trader":1}'>
+  <div class="page">
+    <h3>Strangers on the road</h3>
+    <p class="drop">The neighbours are not unlocked later. On the first morning a pedlar walks in along the valley path with a pack of salt and needles, because the town he comes from is real and already exists, a few days&rsquo; walk away.</p>
+    <p>You can trade with him, feed him, ask him for news, or turn him away. Whatever you do is remembered by the people who sent him. Much later you will see that same path from far above as a road between two realms.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"EDDA","dx":-3,"L":12,"p":36,"st":0,"card":1}'>
+  <div class="page">
+    <h3>A closer look</h3>
+    <p class="drop">Pick anyone and the game tells you who they are: their job, a couple of traits, how hungry, cold and tired they are, what they are doing right now and what is on their mind.</p>
+    <p>Traits are few and each one changes behaviour you can see. An early riser starts work at first light; a glutton eats into the stores; someone homesick works slower until the village feels like home. There are no skill trees or relationship webs here, just enough to make seven people distinct.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":2,"L":8,"p":38,"st":0,"labels":1,"needs":1}'>
+  <div class="page">
+    <h3>Needs are the clock</h3>
+    <p>Each villager carries a small set of needs: <span class="swatch food"></span> food and <span class="swatch warm"></span> warmth on their label, with rest shown when you look closer. They tick down all the time, so the village is never quite safe.</p>
+    <p>This is the only stage where an individual can die of something you could have prevented, and that is the point. It teaches the player what the later stages are abstracting away.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":4,"L":6,"p":38,"st":0,"labels":1,"labour":1}'>
+  <div class="page">
+    <h3>Hands, not heroes</h3>
+    <p class="drop">You do not pick who chops wood. You decide how many people do, and the village sorts out who. This is the Banished approach to labour: a short list of jobs with a number beside each, and the consequences arrive a season later.</p>
+    <p>Try it with the panel on the right. Move two people onto woodcutting and the woodpile grows while the berry baskets empty; take the builder away and the cottage waits. With seven people, every hand you move is a choice about what to go without.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":-2,"dy":-4,"L":5,"p":40,"st":0,"orders":1}'>
+  <div class="page">
+    <h3>Orders, not steps</h3>
+    <p class="drop">Jobs say who works; orders say where. You mark a stand of trees for felling, bushes for harvest, an outcrop for quarrying, a patch of ground as the stockpile and a plot for a new cottage.</p>
+    <p>Villagers pick the work up themselves, nearest first, and stop when a need gets urgent. Every order is a place on the map, so the screen always shows what the village is trying to do.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"SITE","L":10,"p":38,"st":0,"build":0.3,"orders":0.4}'>
+  <div class="page">
+    <h3>Raising a roof</h3>
+    <p class="drop">A building goes up in stages you can watch: pegs and string, a timber frame, wattle and daub walls, then thatch. Each stage needs materials carried to the site, so a plot far from the woodpile takes longer to finish.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"SITE","L":10,"p":38,"st":0,"build":1}'>
+  <div class="page">
+    <h3>Built by hand</h3>
+    <p>Because building is just more work for the same few people, it competes with everything else. If Bran goes hungry, the roof waits. If you pull Edda off felling to help, the woodpile shrinks.</p>
+    <p>Choosing what to build, and when, is the main strategic decision of the Hearth: a cottage for a new family, a granary for winter, a pen for the sheep.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","L":3,"p":44,"st":0,"ring":1,"build":1}'>
+  <div class="page">
+    <h3>What is near is what you have</h3>
+    <p class="drop">There is no trade and no road network yet. Timber, berries, stone and water are whatever lies within a morning&rsquo;s walk of the fire, and every trip costs time that could have been spent on something else.</p>
+    <p>So where you put your first fire is the first real decision of the game. A river bend with woodland on one side, open ground on the other and stone within reach is a good start; a bare hillside is a hard one. The generated geography (ADR 0019) earns its keep from minute one.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":0,"dy":-2,"L":5,"p":40,"st":0,"build":1,"craft":1}'>
+  <div class="page">
+    <h3>The craft tree</h3>
+    <p class="drop">There is a tree of things to learn, but it is short and it never leaves the age you started in. Each step unlocks a building or a better item, and the buildings appear in the village as you learn them: a well, a carpenter&rsquo;s workshop, a drying rack by the river, a smithy.</p>
+    <div class="tree">
+      <div class="on"><h5>Felling</h5><small>logs, firewood</small></div>
+      <div class="on"><h5>Foraging</h5><small>berries, roots</small></div>
+      <div class="on"><h5>Quarrying</h5><small>loose stone</small></div>
+      <div class="on"><h5>Carpentry</h5><small>workshop, planks</small></div>
+      <div class="on"><h5>Drying</h5><small>rack, preserved food</small></div>
+      <div class="on"><h5>Well digging</h5><small>clean water</small></div>
+      <div><h5>Joinery</h5><small>furniture, carts</small></div>
+      <div class="on"><h5>Tilling</h5><small>fields, granary</small></div>
+      <div class="on"><h5>Smithing</h5><small>iron tools</small></div>
+      <div><h5>Charcoal</h5><small>hotter forges</small></div>
+      <div><h5>Weaving</h5><small>wool, warm clothes</small></div>
+      <div><h5>Masonry</h5><small>stone houses</small></div>
+    </div>
+    <p>Two ideas borrowed from the genre keep it physical. As in Stonehearth, knowledge comes from doing: a quarrier who has broken enough stone can teach masonry, and a carpenter makes the tools that turn a villager into a smith. As in Banished, tools and clothes wear out, so a village that learns smithing still has to keep the forge fed.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":-4,"dy":2,"L":6,"p":38,"st":0,"build":1,"craft":1,"families":1}'>
+  <div class="page">
+    <h3>Families and newcomers</h3>
+    <p class="drop">People are the scarcest resource, and there are two ways to get more. Couples with a home of their own raise children, who follow their parents about and grow into workers a few seasons later. So every cottage you build is also a decision about the future workforce.</p>
+    <p>And a village that looks prosperous draws strangers. A small party arrives along the river with everything they own on their backs; taking them in costs food and a roof now, and pays back in hands later. Turning them away is always an option.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","L":8,"p":38,"st":0,"night":1,"build":1,"craft":1,"families":1,"labels":0.6}'>
+  <div class="page">
+    <h3>Nightfall</h3>
+    <p class="drop">When the light goes, people go home. Windows glow, smoke rises from the chimneys and the village shrinks to the circle of the fire. Someone has to keep it going all night, and the woodpile pays for it.</p>
+    <p>Days are short in play, a few minutes each, so the rhythm of work, food and sleep is something you feel rather than manage.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","L":6,"p":40,"st":0,"winter":1,"labels":1,"needs":1,"build":1,"craft":1,"families":1}'>
+  <div class="page">
+    <h3>Winter is the exam</h3>
+    <p>Seasons give the Hearth its rhythm. Spring and summer are for gathering and building; autumn is for filling the stores; winter is when you find out whether you did enough. Warmth drains faster, the bushes are bare and firewood burns quickly.</p>
+    <p>A village that comes through two or three winters is no longer surviving. It is ready to grow.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"BURN","dx":-4,"L":8,"p":38,"st":0,"build":1,"craft":1,"families":1,"blaze":1}'>
+  <div class="page">
+    <h3>Hard times</h3>
+    <p class="drop">Things go wrong, and the Hearth is where they hurt most. A spark lands on a thatched roof and everyone drops what they are doing to form a bucket chain from the river; a well nearby would have helped. Other hard times are quieter: sickness from bad water or too little variety in the diet, a wet summer that ruins the harvest, tools that break with no smith to mend them, wolves at the edge of the firelight.</p>
+    <p>None of these should end a game outright. They are the reason the stores, the well and the spare hands matter.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":2,"L":4,"p":42,"st":0,"vgrow":0.7,"build":1,"craft":1,"families":1}'>
+  <div class="page">
+    <h3>It runs itself</h3>
+    <p class="drop">Nothing in the Hearth stops when you look away. Every village, yours included, is run by the same logic that runs the computer&rsquo;s settlements: needs, jobs, orders and a set of simple rules. When you leave, that logic takes over. Where something is happening, or you have put your attention, every villager is simulated in full; a quiet village can be run in aggregate, and its people filled back in when it matters again.</p>
+    <p>If you want more say, you can write your own rules, and they run in every one of your villages from then on:</p>
+    <ul class="rules">
+      <li><b>When</b> firewood falls below 40, <b>move</b> two people to woodcutting.</li>
+      <li><b>Every night</b>, <b>keep</b> one fire keeper awake.</li>
+      <li><b>In autumn</b>, foragers <b>fill</b> the baskets before anything else.</li>
+      <li><b>When</b> a roof catches fire, everyone nearby <b>fetches</b> water.</li>
+    </ul>
+    <p>Rules are optional. The defaults should run a decent village on their own; rules are for players who enjoy tuning the machine.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":2,"dy":2,"L":4,"p":42,"st":0,"vgrow":1,"build":1,"craft":1,"families":1}'>
+  <div class="page">
+    <h3>Growing out of the Hearth</h3>
+    <p>There is no threshold that flips the game into a new mode. As the village grows, the things worth your attention get bigger: a dozen people with a granary and a pen do not need you to pick who chops wood. When that happens a steward offers to take the day-to-day off your hands, and the camera is free to drift back.</p>
+    <p>You can turn the steward down and keep playing with names, or come back down later and take the reins again. Nothing down here needs you any more, but nothing stops you either.</p>
+  </div>
+</section>
+
+<section class="step chapter" data-cam='{"at":"ASHFORD_WHEAT","L":1.25,"p":58,"st":1,"dim":0.25,"grow":0.05}'>
+  <div class="title">
+    <p class="kicker">Further back</p>
+    <h2>The Manor</h2>
+    <p class="sub">Further back. People become households; land becomes parcels.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":6,"dy":10,"L":1.6,"p":56,"st":1,"grow":0.34}'>
+  <div class="page">
+    <h3>Plots, not people</h3>
+    <p class="drop">From this height the villagers are too small to follow, and you are no longer asked to. The unit of play becomes the household and its plot: a cottage, a strip of field, a trade. You zone land, assign fields to crops, and set what the village should be working on this season.</p>
+    <p>Needs surface as averages and warnings: <em>Ashford is short of firewood</em>, rather than <em>Hild is cold</em>. A quiet village may be simulated as its parcels and totals rather than as people, and filled in again when something happens there or you take it in hand.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"MANOR","L":0.85,"p":60,"st":1,"grow":0.62}'>
+  <div class="page">
+    <h3>A second hearth</h3>
+    <p>The Manor stage is about founding new places. A party of settlers is sent out to the farmland to the south, a quarry camp goes up into the hills, and a fishing village is planted where the river meets the sea.</p>
+    <p>Each new settlement is placed for what is around it, just as the first fire was. A grain village, a stone village, a salt and fish village: specialisation emerges from the map rather than from a menu.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"MANOR","L":0.85,"p":62,"st":1,"grow":1,"carts":1}'>
+  <div class="page">
+    <h3>Roads are the game</h3>
+    <p class="drop">Specialised villages only work if they are connected. Roads follow the land, bridges are expensive, and carts take real time to make the journey. A cut road means a hungry town.</p>
+    <p>This is where ADR 0007&rsquo;s first pillar starts to bite: power is what you can move, not only what you own. The Manor stage is the tutorial for the network you will run at the next scale.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"MANOR","dx":-90,"L":0.72,"p":62,"st":1,"grow":1,"carts":1,"parcels":1,"rules":1}'>
+  <div class="page">
+    <h3>Rules that cascade</h3>
+    <p class="drop">Rules attach to parcels, and parcels nest, so rules cascade. Set a rule for the whole realm and every village follows it, unless a village, a field or a single household has a rule of its own.</p>
+    <ul class="rules">
+      <li><b>Realm:</b> every village sends its surplus grain to Ashford.</li>
+      <li><b>Greyhollow:</b> never fell the Grey Wood, whatever the realm wants.</li>
+      <li><b>Ashford:</b> market day every third day; the rest is up to you, by hand.</li>
+    </ul>
+    <p>This is how the important places get micromanaged and the rest get left alone. Keep your hands on the trade town and let the five villages feeding it run on realm rules. The villages nobody has taken in hand are also the cheapest to simulate, because they can run in aggregate.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"MANOR","dx":-90,"L":0.74,"p":62,"st":1,"grow":1,"carts":1,"reeves":1}'>
+  <div class="page">
+    <h3>Automation through bureaucracy</h3>
+    <p class="drop">There is no button that automates a village. To stop running a place yourself, you appoint a reeve, and your rules reach the village only through them. A village runs itself exactly as well as its reeve does.</p>
+    <p>How a reeve carries out a rule depends on their temperament, which follows from three things:</p>
+    <ul class="rules">
+      <li><b>Loyalty:</b> what they owe you, and what you have done for them lately.</li>
+      <li><b>Scarcity:</b> a hungry winter makes anyone skim, hoard or bend a levy.</li>
+      <li><b>Connection:</b> a village a day from the capital behaves; one cut off drifts.</li>
+    </ul>
+    <p>Governance decisions are the modifiers: stipends, auditors, rotating officials, locals or outsiders, charters, harsh punishment. A small personal trait sits on top. The result is a mood with its causes, lazy, literal, greedy or disloyal, shown on the reeve&rsquo;s card so a rule that went wrong is a story, not a bug.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"MANOR","dx":-90,"L":0.74,"p":62,"st":1,"grow":1,"carts":1,"reeves":1,"ledger":1}'>
+  <div class="page">
+    <h3>The ledger and the granary</h3>
+    <p class="drop">The middleman also decides what you are told. Everything on the realm&rsquo;s panels is what the reeves report. Zoom into Greyhollow and you can count the iron yourself, and see Aelwyn carrying sacks out of the store at night.</p>
+    <p>In a two-hour game your attention is the scarcest thing you have, so checking is a real choice. The answer is institutions rather than technology: written rules, audits, a clerk who travels, a better class of steward. Making the bureaucracy trustworthy is how the realm grows up while the age stays the same.</p>
+    <p>This is the bureaucracy of a game like Crusader Kings made concrete: not a number on a vassal, but a person you can watch. Start small: one head per settlement, temperament from loyalty, scarcity and connection, a handful of governance levers, and reports that can lie.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"MANOR","L":0.8,"p":64,"st":1,"grow":1,"carts":1}'>
+  <div class="page">
+    <h3>Neighbours become rivals</h3>
+    <p>The people you have been trading with since the first morning were growing too. Somewhere around here their roads start to meet yours, and a disagreement about a ford or a forest is no longer between two villages but between two lords.</p>
+    <p>Pull back far enough and the land lies flat beneath you like a map on a table.</p>
+  </div>
+</section>
+
+<section class="step chapter" data-cam='{"at":"WORLD","L":0.45,"p":90,"st":2,"dim":0.25,"grow":1,"realm":1,"route":1}'>
+  <div class="title">
+    <p class="kicker">As far back as it goes</p>
+    <h2>The Realm</h2>
+    <p class="sub">As far back as it goes. Lords, sworn villages, rivals.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"ROUTE","L":0.62,"p":90,"st":2,"grow":1,"realm":1,"atlas":1,"route":1}'>
+  <div class="page">
+    <h3>The same road, from above</h3>
+    <p class="drop">The dotted line is Osric&rsquo;s path, the one he walked into Ashford on the first morning. It was always there; now it is a trade route between two realms, and it can be taxed, guarded or cut.</p>
+    <p>The parchment look is not a different game either. It is a second renderer drawing the same villages, allegiances and roads in another style. Someone else could draw this world as a flat board or a spreadsheet; the simulation underneath would not notice.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"REALM","L":0.62,"p":90,"st":2,"grow":1,"realm":1,"atlas":1}'>
+  <div class="page">
+    <h3>Realms of people, not lines</h3>
+    <p class="drop">Before Westphalia there were few borders in the modern sense. A realm was a web of oaths: villages owed a lord, lords owed a crown, and the land between them was often nobody&rsquo;s in particular. That is what the map shows: each village with the reach of its fields, a line to the lord it answers to, and a dashed line from each lord to the crown.</p>
+    <p>The result is patchy. There are gaps of waste and forest, and villages sworn to a lord across the river, because a marriage or an old debt counts for more than distance.</p>
+    <p>It also makes the better game. You do not conquer area, you win over villages and lords, one oath at a time. And because a reeve&rsquo;s temperament follows loyalty, scarcity and connection, a hungry village far from your roads can simply change sides. Your bureaucracy is your border.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"REALM","L":0.75,"p":90,"st":2,"grow":1,"realm":1,"rail":1,"atlas":1}'>
+  <div class="page">
+    <h3>Iron roads</h3>
+    <p>The game ends where the world starts to speed up. The last thing to arrive is the railway, carrying stone from Greyhollow and fish from Saltmere to the capital in hours instead of days, and reaching across to the rival next door.</p>
+    <p>Railways are the reward and the final logistics problem. They also change what a realm is: a village a few hours from the capital by rail no longer drifts, and the web of oaths hardens into the solid borders of a state. Watch the map fill in as the lines are laid. That is where this game stops and the modern map begins.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"WORLD","L":0.44,"p":90,"st":2,"grow":1,"realm":1,"rail":1,"atlas":1}'>
+  <div class="page">
+    <h3>Holding technology still</h3>
+    <p class="drop">To keep scope in check, technology is deliberately the least interesting thing in this game. There is no sprawling tech tree. The world starts roughly medieval and ends roughly early industrial, and nearly everything that changes along the way is about how things move:</p>
+    <table class="arc">
+      <tr><th>Hearth</th><td>Footpaths, carrying by hand, the river as a barrier</td></tr>
+      <tr><th>Manor</th><td>Roads and carts, bridges, mills, the river as a highway</td></tr>
+      <tr><th>Realm</th><td>Canals and coastal shipping, and at the end, the railway</td></tr>
+    </table>
+    <p>Buildings, units and goods stay few and familiar. The growth the player feels comes from scale and perspective, not from new things to research.</p>
+  </div>
+</section>
+
+<section class="step chapter" data-cam='{"at":"WORLD","L":0.44,"p":90,"st":2,"grow":1,"realm":1,"atlas":1,"parcels":1,"dim":0.2}'>
+  <div class="title">
+    <p class="kicker">Coda</p>
+    <h2>Parcels all the way down</h2>
+    <p class="sub">The way back to the fire, with the seams showing.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"REALM","L":0.6,"p":90,"st":2,"grow":1,"realm":1,"atlas":1,"parcels":1}'>
+  <div class="page">
+    <h3>Lordships</h3>
+    <p class="drop">What makes one continuous world workable is that land is split into parcels, and parcels split into smaller parcels. At this distance the parcels are lordships: a lord, the villages sworn to them and the land they work. Between them lies land no one has parcelled at all.</p>
+    <p>The granularity is a rule, not a render setting. If a feature needs a finer unit, that kind of land becomes parcelable and a parcel gets subdivided; nothing else has to change.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"MANOR","L":0.9,"p":60,"st":1,"grow":1,"parcels":1}'>
+  <div class="page">
+    <h3>Villages, fields and woods</h3>
+    <p>Closer in, a province is made of village parcels, field strips and woodland. The rule that lets woods be felled is what makes &ldquo;Ashford woodland&rdquo; a parcel at all; the rule for crops is what cuts the farmland into strips.</p>
+    <p>This is also where an idea gets tried out: give a new rule its own kind of parcel, run it in the sandbox, and keep it if it earns its place.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":2,"L":5,"p":40,"st":0,"vgrow":1,"build":1,"craft":1,"families":1,"parcels":1,"trader":1}'>
+  <div class="page">
+    <h3>Plots and the common</h3>
+    <p>And all the way down, the village parcel is household plots, a pasture, the common around the fire, the felling and the quarry. These are the same zones you painted in the Hearth, seen as what they always were: the smallest parcels in one tree.</p>
+    <p>The simulation reasons about parcels. Worldgen decides where they can be. Rendering just draws them, at whatever distance and in whatever style.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":2,"L":5,"p":40,"st":0,"vgrow":1,"build":1,"craft":1,"families":1,"labels":1,"trader":1,"dim":0.2}'>
+  <div class="page wide">
+    <h3>Under the hood: one table</h3>
+    <p class="drop">Everything in this book, from Edda&rsquo;s hunger to Aelwyn&rsquo;s loyalty to a lordship&rsquo;s villages, is rows in one table. Each thing in the world is an entity; what it has are components; rules are systems that run over the table in a fixed order, every tick.</p>
+    <table class="arc ecs">
+      <tr><th>Edda</th><td>Needs &middot; Job &middot; Home &middot; Carrying &middot; Traits</td></tr>
+      <tr><th>Aelwyn</th><td>Needs &middot; Office (reeve of Greyhollow) &middot; Temperament &middot; Loyalty</td></tr>
+      <tr><th>Greyhollow</th><td>Parcel &middot; Stock &middot; Report &middot; Rules &middot; Sworn to (Ashford)</td></tr>
+      <tr><th>Osric&rsquo;s road</th><td>Route &middot; Condition &middot; Traffic</td></tr>
+    </table>
+    <p>A new idea is a new component and a system, not a new subsystem, which is what makes the game a sandbox for ideas. The table is integers only, runs the same on every machine and replays exactly, which is what networking, saves and desync checks need. Rendering only reads it. Animation, smoke, villagers walking smoothly between ticks: that is all client-side and can be as fuzzy as it likes.</p>
+    <p><b>One consequence.</b> If the camera is presentation, it cannot change the simulation. So &ldquo;run in aggregate when nobody is looking&rdquo; has to become &ldquo;when nothing is happening, or nobody has taken it in hand&rdquo;, and taking a village in hand is a command every machine sees, not a zoom.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":-2,"L":3,"p":44,"st":0,"vgrow":1,"grow":1,"dim":0.45}'>
+  <div class="page wide">
+    <h3>How this fits what we already have</h3>
+    <p>ADR 0027 already sketches tiers of play that zoom out as the game goes on (Band, Settlement, Region, Nation), with the full detail always simulated and lower tiers run by automation. This proposal is close to that, with three changes: detail is simulated only where it matters, three familiar distances instead of four tiers, and a span of history shrunk from ancient-to-modern (ADR 0020) to medieval-to-railway, with a short craft tree rather than a march through ages. ADR 0020 would need amending.</p>
+    <h3>Decided so far</h3>
+    <ul>
+      <li>One continuous world and one camera. No modes, and nothing in the world appears or vanishes with the zoom.</li>
+      <li>Other people exist from the start and can be met from the start.</li>
+      <li>Land is parcelled, parcels nest, and the parcel kinds follow whatever rules the game has.</li>
+      <li>Simulation, worldgen and rendering are separate layers; the parchment map is one renderer of several.</li>
+      <li>Realms are webs of allegiance, not territory: villages swear to lords and lords to crowns, until railways harden them into states.</li>
+      <li>Automation through bureaucracy: your rules are carried out by appointed people whose temperament follows from loyalty, scarcity and connection to the realm, and who also write the reports you read.</li>
+      <li>Every settlement is run by the same logic as computer players, with optional rules you can write.</li>
+      <li>Full detail only where something is happening or a player has taken a place in hand. Elsewhere parcels run in aggregate, and the world need not be exactly as you left it.</li>
+      <li>The simulation is a table of entities and components with systems run in a fixed order, deterministic and float-free (ADR 0004). Presentation is client-side only and free to be fuzzy.</li>
+      <li>A basic craft tree for buildings and items, but no change of age.</li>
+      <li>A whole game is one sitting of one to two hours, on a fresh world each time.</li>
+    </ul>
+    <h3>Where I would push back</h3>
+    <p><b>Continuous should not mean flat.</b> If you can do everything at every distance, a realm of forty villages asks for forty villages of attention. Something still has to grow with you: a steward, governors, rules. The zoom is continuous, but what you are offered at each distance should not be.</p>
+    <p><b>Aggregate needs a contract.</b> Running unwatched parcels in aggregate is what makes a continent of people affordable, but it has to be deterministic and its totals have to survive the round trip: if Ashford had 40 logs and 12 people when you left, it should still add up when the detail is filled back in. Otherwise players will learn to stare at a village to keep it healthy.</p>
+    <p><b>Any renderer means a rich simulation.</b> A close-up village view needs walking people, carried logs and half-built roofs. If the simulation only exposes parcels and totals, only map-style renderers will ever be possible. The data model has to be designed for the closest view we want, not the furthest.</p>
+    <p><b>Two hours caps everything.</b> A realm of forty villages will not happen in an evening; something like six to ten settlements of your own, a handful of reeves and four rival realms is closer. Personalities, rules and the bureaucracy have to pay off within minutes, not over a campaign, which argues for a few strong traits rather than a deep court.</p>
+    <p><b>The clock replaces the turn question.</b> Real time throughout, sped up as your holdings grow, avoids a seam between real time at the fire and turns on the map. It does set aside ADR 0007&rsquo;s simultaneous turns, which made more sense for long multiplayer games.</p>
+    <p><b>An evening needs an ending.</b> Is it the railway reaching the capital, a score at a fixed year, or outlasting the rivals? Without one, the second hour drifts.</p>
+  </div>
+</section>
+
+<section class="step end" data-cam='{"at":"V","dx":-6,"dy":4,"L":2.4,"p":44,"st":0,"vgrow":1,"grow":1,"dim":0.4}'>
+  <div class="title">
+    <p class="kicker">The end, for now</p>
+    <h2>Back to the fire</h2>
+    <p class="sub">Prototype storybook. The world, villagers, roads, allegiances and railways on this page are generated live in your browser.</p>
+  </div>
+</section>
+
+</main>
+
+<script src="world.js"></script>
+<script src="sprites.js"></script>
+<script src="story.js"></script>
+</body>
+</html>
