@@ -73,6 +73,19 @@
   </div>
 </section>
 
+<section class="step" data-cam='{"at":"MANOR","L":0.62,"p":72,"st":1,"grow":0.6}'>
+  <div class="page">
+    <h3>A game in an evening</h3>
+    <p class="drop">A whole game, from the first fire to the first train, should fit in one sitting of one to two hours. Every world is new, so the next evening is a different game rather than the same one continued.</p>
+    <table class="arc">
+      <tr><th>0&ndash;30 min</th><td>The fire. Two or three winters with people you know by name.</td></tr>
+      <tr><th>30&ndash;60 min</th><td>A second and third village, reeves, the first realm rules, the neighbours&rsquo; roads meeting yours.</td></tr>
+      <tr><th>60&ndash;100 min</th><td>Borders, rivals and trade routes, then canals and the railway.</td></tr>
+    </table>
+    <p>These are rough marks, not gates: a cautious player stays at the fire longer, an ambitious one leaves early. What keeps it to an evening is the clock. Time runs faster the more you hold, so a season at the fire takes minutes and by the end a year passes in one. Zooming in never slows time, otherwise players would watch a village just to buy time.</p>
+  </div>
+</section>
+
 <section class="step chapter" data-cam='{"at":"V","dx":0,"dy":2,"L":6,"p":36,"st":0,"dim":0.25}'>
   <div class="title">
     <p class="kicker">Close in</p>
@@ -373,12 +386,15 @@
       <li>Every settlement is run by the same logic as computer players, with optional rules you can write.</li>
       <li>Full detail only where someone is looking or something is happening. Elsewhere parcels run in aggregate, and the world need not be exactly as you left it when you look back.</li>
       <li>A basic craft tree for buildings and items, but no change of age.</li>
+      <li>A whole game is one sitting of one to two hours, on a fresh world each time.</li>
     </ul>
     <h3>Where I would push back</h3>
     <p><b>Continuous should not mean flat.</b> If you can do everything at every distance, a realm of forty villages asks for forty villages of attention. Something still has to grow with you: a steward, governors, rules. The zoom is continuous, but what you are offered at each distance should not be.</p>
     <p><b>Aggregate needs a contract.</b> Running unwatched parcels in aggregate is what makes a continent of people affordable, but it has to be deterministic and its totals have to survive the round trip: if Ashford had 40 logs and 12 people when you left, it should still add up when the detail is filled back in. Otherwise players will learn to stare at a village to keep it healthy.</p>
     <p><b>Any renderer means a rich simulation.</b> A close-up village view needs walking people, carried logs and half-built roofs. If the simulation only exposes parcels and totals, only map-style renderers will ever be possible. The data model has to be designed for the closest view we want, not the furthest.</p>
-    <p><b>Real time or turns gets sharper.</b> With one continuous camera there is no natural seam to switch from real time at the fire to ADR 0007&rsquo;s simultaneous turns on the map. This needs deciding early.</p>
+    <p><b>Two hours caps everything.</b> A realm of forty villages will not happen in an evening; something like six to ten settlements of your own, a handful of reeves and four rival realms is closer. Personalities, rules and the bureaucracy have to pay off within minutes, not over a campaign, which argues for a few strong traits rather than a deep court.</p>
+    <p><b>The clock replaces the turn question.</b> Real time throughout, sped up as your holdings grow, avoids a seam between real time at the fire and turns on the map. It does set aside ADR 0007&rsquo;s simultaneous turns, which made more sense for long multiplayer games.</p>
+    <p><b>An evening needs an ending.</b> Is it the railway reaching the capital, a score at a fixed year, or outlasting the rivals? Without one, the second hour drifts.</p>
   </div>
 </section>
 
