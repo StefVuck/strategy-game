@@ -117,7 +117,7 @@ for (const [cx, cy] of bushSpots) {
   for (let i = 0; i < 6; i++) {
     const x = cx + (rand() - 0.5) * 12, y = cy + (rand() - 0.5) * 8;
     if (!dry(x, y, 1)) continue;
-    bushes.push({ x, y, spr: S.bush[i % 3] });
+    bushes.push({ x, y, spr: S.bush[i % 3], bare: S.bushBare[i % 3] });
   }
 }
 
@@ -547,7 +547,7 @@ function frame(now) {
     for (const bsh of bushes) {
       const [x, y] = P(bsh.x, bsh.y);
       if (!inView(x, y)) continue;
-      draws.push([y, bsh.spr, x, y, dA]);
+      draws.push([y, cam.winter > 0.5 ? bsh.bare : bsh.spr, x, y, dA]);
       if (oA > 0.02) draws.push([y + 0.01, S.flagPick, x + 1, y - 4, oA]);
     }
     for (const bo of boulders) {

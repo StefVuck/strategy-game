@@ -124,13 +124,14 @@ function mapHouse(seed) {
   });
 }
 
-function bush(seed) {
+function bush(seed, bare) {
   return makeSprite(7, 5, 3, 4, p => {
     for (let y = 0; y < 5; y++) for (let x = 0; x < 7; x++) {
       const d = Math.hypot((x - 3) / 3.4, (y - 2.6) / 2.4);
       if (d > 1) continue;
-      p(x, y, PAL.broadleaf[x + y < 5 ? 4 : 2]);
-      if (ihash(x, y, seed) < 0.2) p(x, y, '#b8324a');
+      p(x, y, bare ? PAL.bark[x + y < 5 ? 3 : 2] : PAL.broadleaf[x + y < 5 ? 4 : 2]);
+      if (!bare && ihash(x, y, seed) < 0.2) p(x, y, '#b8324a');
+      if (bare && y < 2 && ihash(x, y, seed) < 0.6) p(x, y, PAL.snow[4]);
     }
   });
 }
@@ -279,6 +280,7 @@ function buildSprites() {
   S.granary = granary();
   S.mapHouse = mapHouse(1);
   S.bush = [bush(1), bush(2), bush(3)];
+  S.bushBare = [bush(1, true), bush(2, true), bush(3, true)];
   S.stump = stump();
   S.logs = [];
   for (let n = 0; n <= 12; n++) S.logs.push(logPile(n));
