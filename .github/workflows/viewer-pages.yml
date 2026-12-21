@@ -95,4 +95,10 @@ jobs:
       - name: Ask main to deploy
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages-deploy.yml --repo "$GITHUB_REPOSITORY" --ref "$FRONT_BRANCH"
+        # A fork whose default branch lacks the deploy workflow has nothing to deploy to.
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages-deploy.yml" >/dev/null 2>&1; then
+            gh workflow run pages-deploy.yml --repo "$GITHUB_REPOSITORY" --ref "$FRONT_BRANCH"
+          else
+            echo "::warning::pages-deploy.yml is not on $FRONT_BRANCH, so nothing was deployed"
+          fi
