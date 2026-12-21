@@ -516,7 +516,7 @@ const anchors = {
   TRADER: () => tradeRoute[Math.max(0, tradeRoute.length - 40)],
   ROUTE: () => [(nearForeign.at[0] + V[0]) / 2, (nearForeign.at[1] + V[1]) / 2],
 };
-const KEYS = ['craft', 'families', 'blaze', 'labour', 'card', 'orders', 'build', 'night', 'atlas', 'L', 'p', 'st', 'labels', 'ring', 'winter', 'vgrow', 'grow', 'carts', 'realm', 'rail', 'dim', 'needs', 'trader', 'route', 'parcels'];
+const KEYS = ['craft', 'families', 'blaze', 'labour', 'card', 'orders', 'build', 'night', 'atlas', 'L', 'p', 'st', 'labels', 'ring', 'winter', 'vgrow', 'grow', 'carts', 'realm', 'rail', 'dim', 'needs', 'trader', 'route', 'parcels', 'rules', 'reeves'];
 const steps = [...document.querySelectorAll('[data-cam]')].map(el => {
   const c = JSON.parse(el.dataset.cam);
   const k = { el, at: anchors[c.at || 'V'], dx: c.dx || 0, dy: c.dy || 0 };
@@ -1015,6 +1015,16 @@ function frame(now) {
       const [x, y] = Q(s.at[0], s.at[1]);
       const pop = Math.round(lerp(s.pop0 || 12, s.pop1, Math.min(1, (cam.grow - s.g) / (1 - s.g))));
       label(Math.min(innerWidth - 90, x), y - 40, s.name, `${pop} souls · ${s.kind}`);
+      const lx = Math.min(innerWidth - 90, x);
+      if (cam.rules > 0.01) { vctx.globalAlpha = sA * cam.rules; pill(lx, y + 18, RULES[s.name]); }
+      if (cam.reeves > 0.01) {
+        const r = REEVES[s.name];
+        vctx.globalAlpha = sA * cam.reeves;
+        pill(lx, y + 18, `${r.title} ${r.name}: ${r.traits}`);
+        vctx.fillStyle = 'rgba(20,18,26,0.72)'; vctx.fillRect(lx - 30, y + 32, 60, 6);
+        vctx.fillStyle = r.loyal > 0.5 ? '#8fc070' : '#d86040'; vctx.fillRect(lx - 29, y + 33, 58 * r.loyal, 4);
+      }
+      vctx.globalAlpha = sA;
     }
     vctx.globalAlpha = 1;
   }
@@ -1100,6 +1110,18 @@ function label(x, y, title, sub) {
 
 const gaugeAt = L => Math.min(1, Math.max(0, (Math.log(12) - Math.log(L)) / (Math.log(12) - Math.log(0.42))));
 document.querySelectorAll('.gauge .mk').forEach(m => { m.style.left = (gaugeAt(+m.dataset.l) * 100) + '%'; });
+const RULES = {
+  Ashford: 'Own rule: market day every third day',
+  Wheatley: 'Realm rule: surplus grain to Ashford',
+  Greyhollow: 'Own rule: never fell the Grey Wood',
+  Saltmere: 'Realm rule: surplus to Ashford',
+};
+const REEVES = {
+  Ashford: { title: 'You', name: 'rule here', traits: 'in person', loyal: 1 },
+  Wheatley: { title: 'Reeve', name: 'Godric', traits: 'diligent, cautious', loyal: 0.85 },
+  Greyhollow: { title: 'Reeve', name: 'Aelwyn', traits: 'greedy, able', loyal: 0.45 },
+  Saltmere: { title: 'Reeve', name: 'Brun', traits: 'lazy, well liked', loyal: 0.7 },
+};
 const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
 let lastHud = '';
 function updateHud(cam) {
