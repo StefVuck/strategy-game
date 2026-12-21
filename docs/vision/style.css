@@ -1,0 +1,99 @@
+:root {
+  --ink: #2a2026;
+  --ink-soft: #5a4a44;
+  --paper: #f3e7c9;
+  --paper-edge: #d9c49a;
+  --accent: #a8402e;
+  --night: #141220;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ink);
+  font: 19px/1.55 "EB Garamond", Georgia, serif;
+}
+#view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; image-rendering: pixelated; }
+#loading {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  color: var(--paper); font: italic 22px "EB Garamond", Georgia, serif; background: var(--night);
+  transition: opacity 0.8s; z-index: 5;
+}
+body.ready #loading { opacity: 0; pointer-events: none; }
+
+.ribbon { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 3; }
+.ribbon ol {
+  display: flex; gap: 4px; margin: 0; padding: 6px; list-style: none;
+  background: rgba(20, 18, 32, 0.62); border: 1px solid rgba(243, 231, 201, 0.18);
+  border-radius: 999px; backdrop-filter: blur(4px);
+}
+.ribbon li {
+  font: 16px "IM Fell English SC", Georgia, serif; letter-spacing: 0.06em;
+  color: rgba(243, 231, 201, 0.55); padding: 4px 16px; border-radius: 999px;
+  transition: background 0.4s, color 0.4s;
+}
+.ribbon li span { font-size: 12px; margin-right: 8px; opacity: 0.7; }
+.ribbon li.on { background: var(--paper); color: var(--ink); }
+
+#hud {
+  position: fixed; right: 20px; bottom: 20px; z-index: 3; min-width: 230px;
+  background: rgba(20, 18, 32, 0.7); border: 1px solid rgba(243, 231, 201, 0.18);
+  color: var(--paper); border-radius: 10px; padding: 10px 14px 12px;
+  backdrop-filter: blur(4px);
+}
+#eye { font: italic 14px "EB Garamond", Georgia, serif; opacity: 0.7; margin-bottom: 4px; }
+#panel { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 15px; }
+#panel b { width: 100%; font: 18px "IM Fell English SC", Georgia, serif; font-weight: normal; }
+#panel i { font-style: normal; color: #f0c870; margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+main { position: relative; z-index: 2; }
+.step { min-height: 100vh; display: flex; align-items: center; padding: 12vh 4vw; }
+.step + .step { margin-top: 10vh; }
+.page {
+  width: min(31vw, 520px); min-width: 340px;
+  background: var(--paper);
+  background-image: radial-gradient(ellipse at 30% 20%, rgba(255, 250, 235, 0.7), transparent 60%),
+                    radial-gradient(ellipse at 80% 90%, rgba(190, 160, 110, 0.25), transparent 60%);
+  border: 1px solid var(--paper-edge);
+  border-radius: 3px;
+  padding: 30px 34px 26px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 18px 50px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.page.wide { width: min(40vw, 640px); }
+.page h2, .page h3 { font-family: "IM Fell English SC", Georgia, serif; font-weight: normal; margin: 0 0 10px; color: var(--accent); }
+.page h2 { font-size: 34px; }
+.page h3 { font-size: 26px; }
+.page h3 + p { margin-top: 0; }
+.page p { margin: 0 0 12px; }
+.page p:last-child { margin-bottom: 0; }
+.drop::first-letter {
+  float: left; font: 64px/0.8 "IM Fell English SC", Georgia, serif;
+  color: var(--accent); padding: 6px 8px 0 0;
+}
+.page ol, .page ul { padding-left: 22px; margin: 6px 0 12px; }
+.page li { margin-bottom: 6px; }
+.page em { color: var(--ink-soft); }
+.swatch { display: inline-block; width: 22px; height: 6px; vertical-align: middle; border-radius: 1px; }
+.swatch.food { background: #d8a848; }
+.swatch.warm { background: #e0603a; }
+table.arc { border-collapse: collapse; margin: 4px 0 14px; width: 100%; font-size: 17px; }
+table.arc th { font: 17px "IM Fell English SC", Georgia, serif; color: var(--accent); text-align: left; padding: 6px 12px 6px 0; vertical-align: top; font-weight: normal; }
+table.arc td { padding: 6px 0; border-top: 1px solid rgba(90, 74, 68, 0.2); }
+table.arc tr:first-child td { border-top: none; }
+
+.cover, .chapter, .end { justify-content: center; text-align: center; }
+.title { color: var(--paper); text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.8); max-width: 760px; }
+.title h1, .title h2 { font: 92px/1 "IM Fell English SC", Georgia, serif; margin: 0.1em 0 0.15em; }
+.chapter .title h2, .end .title h2 { font-size: 80px; }
+.kicker { font: italic 20px "EB Garamond", Georgia, serif; letter-spacing: 0.04em; opacity: 0.9; margin: 0; }
+.sub { font-size: 23px; margin: 0; }
+.scroll { margin-top: 3em; font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.7; }
+
+@media (max-width: 900px) {
+  .step { padding: 10vh 4vw; align-items: flex-end; }
+  .page, .page.wide { width: 100%; min-width: 0; }
+  .title h1, .title h2, .chapter .title h2 { font-size: 54px; }
+  #hud { left: 10px; right: 10px; bottom: 10px; }
+  .ribbon { top: 8px; }
+}

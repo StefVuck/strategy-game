@@ -19,7 +19,7 @@ name: World viewer (GitHub Pages)
 on:
   push:
     branches-ignore: [gh-pages]
-    paths: ["worldgen/**", "crates/**", ".github/workflows/viewer-pages.yml"]
+    paths: ["worldgen/**", "crates/**", "docs/vision/**", ".github/workflows/viewer-pages.yml"]
   delete:
   workflow_dispatch:
     inputs:
@@ -60,6 +60,9 @@ jobs:
           trunk --version
       - name: Build
         run: cd worldgen/viewer && trunk build --release
+      # The direction storybook rides along with each build, at <branch>/vision/.
+      - name: Add the storybook
+        run: cp -r docs/vision worldgen/viewer/dist/vision
       - name: Store in gh-pages
         run: |
           set -euo pipefail

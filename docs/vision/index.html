@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth, Manor, Realm: a direction for the game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="loading">Growing a world&hellip;</div>
+
+<header class="ribbon">
+  <ol>
+    <li><span>I</span>Hearth</li>
+    <li><span>II</span>Manor</li>
+    <li><span>III</span>Realm</li>
+  </ol>
+</header>
+
+<aside id="hud">
+  <div id="eye"></div>
+  <div id="panel"></div>
+</aside>
+
+<main>
+
+<section class="step cover" data-cam='{"at":"V","dx":-6,"dy":4,"L":3,"p":42,"st":0,"dim":0.35,"vgrow":0.4}'>
+  <div class="title">
+    <p class="kicker">A proposal for the direction of the game</p>
+    <h1>Hearth, Manor, Realm</h1>
+    <p class="sub">One world, played at three distances. The camera climbs as your people do.</p>
+    <p class="scroll">Scroll to begin</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"WORLD","L":0.42,"p":90,"st":2,"dim":0}'>
+  <div class="page">
+    <h2>Prologue</h2>
+    <p class="drop">Every empire on this map started at a fire. The idea of this book is that the game should let you live through that whole climb in one sitting: from a handful of named people trying to get through their first winter, to a sovereign drawing railways across a continent.</p>
+    <p>The world below is generated once and never changes scale. What changes is how far away from it you stand, and so what you are able to care about.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"WORLD","L":0.42,"p":90,"st":2}'>
+  <div class="page">
+    <h3>Three stages, three points of view</h3>
+    <p>The game is played in three stages, each borrowing from a genre that already does it well.</p>
+    <ol class="stages">
+      <li><b>The Hearth.</b> A colony sim in the spirit of Stonehearth. A few villagers, their needs, and whatever can be gathered within a walk.</li>
+      <li><b>The Manor.</b> A settlement builder in the spirit of Manor Lords. Households and plots rather than people; new villages and the roads between them.</li>
+      <li><b>The Realm.</b> A grand strategy map in the spirit of Civilization. Cities, borders, rivals and the routes that hold an empire together.</li>
+    </ol>
+    <p>Moving from one stage to the next is not a menu change. The camera physically rises and tilts, and the level of detail you are given falls away with it.</p>
+  </div>
+</section>
+
+<section class="step chapter" data-cam='{"at":"V","dx":0,"dy":2,"L":6,"p":36,"st":0,"dim":0.25}'>
+  <div class="title">
+    <p class="kicker">Chapter I</p>
+    <h2>The Hearth</h2>
+    <p class="sub">Seven people, one fire, and a river.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","L":8,"p":36,"st":0,"labels":1}'>
+  <div class="page">
+    <h3>Everyone has a name</h3>
+    <p class="drop">The game opens close to the ground, in a low three-quarter view where the villagers are the biggest things on screen. There are only a few of them, and each one matters: Edda and Osric fell trees, Wynn and Cuthbert forage, Hild carries water up from the river, Aelf keeps the fire.</p>
+    <p>You do not steer them step by step. You set jobs and priorities, mark trees for felling and places for building, and they get on with it. The pleasure is in watching a plan turn into people walking about.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":2,"L":8,"p":38,"st":0,"labels":1,"needs":1}'>
+  <div class="page">
+    <h3>Needs are the clock</h3>
+    <p>Each villager carries a small set of needs: <span class="swatch food"></span> food and <span class="swatch warm"></span> warmth to start with, perhaps rest and mood later. They tick down all the time, so the village is never quite safe.</p>
+    <p>This is the only stage where an individual can die of something you could have prevented, and that is the point. It teaches the player what the later stages are abstracting away.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","L":3,"p":44,"st":0,"ring":1}'>
+  <div class="page">
+    <h3>What is near is what you have</h3>
+    <p class="drop">There is no trade and no road network yet. Wood, berries, water and stone are whatever lies within a morning&rsquo;s walk of the fire, and every trip costs time that could have been spent on something else.</p>
+    <p>So where you put your first fire is the first real decision of the game. A river bend with woodland on one side and open ground on the other is a good start; a bare hillside is a hard one. The generated geography (ADR 0019) earns its keep from minute one.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","L":6,"p":40,"st":0,"winter":1,"labels":1,"needs":1}'>
+  <div class="page">
+    <h3>Winter is the exam</h3>
+    <p>Seasons give the Hearth its rhythm. Spring and summer are for gathering and building; autumn is for filling the stores; winter is when you find out whether you did enough. Warmth drains faster, the bushes are bare and firewood burns quickly.</p>
+    <p>A village that comes through two or three winters is no longer surviving. It is ready to grow.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dy":2,"L":4,"p":42,"st":0,"vgrow":1}'>
+  <div class="page">
+    <h3>The threshold</h3>
+    <p>Growth itself opens the next stage. A rough first rule: once the village has a granary, a dozen or more people, and has survived a winter, a steward arrives and offers to run the day-to-day.</p>
+    <p>Accepting is the moment the camera lifts. Your villagers keep working exactly as before, but the game now trusts them to do it without you.</p>
+  </div>
+</section>
+
+<section class="step chapter" data-cam='{"at":"ASHFORD_WHEAT","L":1.25,"p":58,"st":1,"dim":0.25,"grow":0.05}'>
+  <div class="title">
+    <p class="kicker">Chapter II</p>
+    <h2>The Manor</h2>
+    <p class="sub">The camera rises. People become households.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":6,"dy":10,"L":1.6,"p":56,"st":1,"grow":0.34}'>
+  <div class="page">
+    <h3>Plots, not people</h3>
+    <p class="drop">From this height the villagers are too small to follow, and you are no longer asked to. The unit of play becomes the household and its plot: a cottage, a strip of field, a trade. You zone land, assign fields to crops, and set what the village should be working on this season.</p>
+    <p>Individual needs are still simulated underneath, but they surface as averages and warnings: <em>Ashford is short of firewood</em>, rather than <em>Hild is cold</em>.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"MANOR","L":0.85,"p":60,"st":1,"grow":0.62}'>
+  <div class="page">
+    <h3>A second hearth</h3>
+    <p>The Manor stage is about founding new places. A party of settlers is sent out to the farmland to the south, a quarry camp goes up into the hills, and a fishing village is planted where the river meets the sea.</p>
+    <p>Each new settlement is placed for what is around it, just as the first fire was. A grain village, a stone village, a salt and fish village: specialisation emerges from the map rather than from a menu.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"MANOR","L":0.85,"p":62,"st":1,"grow":1,"carts":1}'>
+  <div class="page">
+    <h3>Roads are the game</h3>
+    <p class="drop">Specialised villages only work if they are connected. Roads follow the land, bridges are expensive, and carts take real time to make the journey. A cut road means a hungry town.</p>
+    <p>This is where ADR 0007&rsquo;s first pillar starts to bite: power is what you can move, not only what you own. The Manor stage is the tutorial for the network you will run at the next scale.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"MANOR","L":0.8,"p":64,"st":1,"grow":1,"carts":1}'>
+  <div class="page">
+    <h3>The charter</h3>
+    <p>The second threshold is political rather than physical. Once several settlements are linked and the manor can raise and supply a small force, it can claim a charter, and with it a place among the realms of the world.</p>
+    <p>The camera lifts once more, all the way up, until the land lies flat beneath you like a map on a table.</p>
+  </div>
+</section>
+
+<section class="step chapter" data-cam='{"at":"WORLD","L":0.45,"p":90,"st":2,"dim":0.25,"grow":1,"realm":1}'>
+  <div class="title">
+    <p class="kicker">Chapter III</p>
+    <h2>The Realm</h2>
+    <p class="sub">The sovereign&rsquo;s map. Cities, borders, rivals.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"WORLD","L":0.5,"p":90,"st":2,"grow":1,"realm":1,"atlas":1}'>
+  <div class="page">
+    <h3>Provinces, not plots</h3>
+    <p class="drop">Seen from straight above, your four villages have become one province among many. Other realms grew from other fires while you were busy, and now they have borders, claims and ambitions of their own.</p>
+    <p>Here the game plays like grand strategy. Cities are run by governors following your priorities; you decide where to expand, whom to trade with, and what to fight over. You can still drop down into any settlement, but you should never need to.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"REALM","L":0.75,"p":90,"st":2,"grow":1,"realm":1,"rail":1,"atlas":1}'>
+  <div class="page">
+    <h3>Iron roads</h3>
+    <p>The game ends where the world starts to speed up. The last thing to arrive is the railway, carrying stone from Greyhollow and fish from Saltmere to the capital in hours instead of days, and reaching across the border to the rival next door.</p>
+    <p>Railways are the reward and the final logistics problem: they shrink your realm, make a few junctions precious, and give rivals something very concrete to cut.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"WORLD","L":0.44,"p":90,"st":2,"grow":1,"realm":1,"rail":1,"atlas":1}'>
+  <div class="page">
+    <h3>Holding technology still</h3>
+    <p class="drop">To keep scope in check, technology is deliberately the least interesting thing in this game. There is no sprawling tech tree. The world starts roughly medieval and ends roughly early industrial, and nearly everything that changes along the way is about how things move:</p>
+    <table class="arc">
+      <tr><th>Hearth</th><td>Footpaths, carrying by hand, the river as a barrier</td></tr>
+      <tr><th>Manor</th><td>Roads and carts, bridges, mills, the river as a highway</td></tr>
+      <tr><th>Realm</th><td>Canals and coastal shipping, and at the end, the railway</td></tr>
+    </table>
+    <p>Buildings, units and goods stay few and familiar. The growth the player feels comes from scale and perspective, not from new things to research.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"WORLD","L":0.44,"p":90,"st":2,"grow":1,"realm":1,"rail":1,"atlas":1,"dim":0.3}'>
+  <div class="page wide">
+    <h3>How this fits what we already have</h3>
+    <p>ADR 0027 already sketches tiers of play that zoom out as the game goes on (Band, Settlement, Region, Nation), with the full detail always simulated and lower tiers run by automation. This proposal is a narrower version of that same idea:</p>
+    <ul>
+      <li>Three stages instead of four. The roaming Band folds into the Hearth; you start already settled.</li>
+      <li>Each stage gets its own camera and its own genre of controls, not only a wider view.</li>
+      <li>The span of history shrinks from ancient-to-modern (ADR 0020) to medieval-to-railway, so ADR 0020 would need amending.</li>
+    </ul>
+    <h3>Questions to settle</h3>
+    <ol>
+      <li>Is moving up a stage chosen by the player, or does it happen when the threshold is met?</li>
+      <li>Can you drop back down to the Hearth of any town, and does anything there still need you?</li>
+      <li>In multiplayer, what happens when one player reaches the Realm while another is still at the Hearth?</li>
+      <li>How much of the Hearth is still simulated per person once nobody is watching it?</li>
+    </ol>
+  </div>
+</section>
+
+<section class="step end" data-cam='{"at":"V","dx":-6,"dy":4,"L":2.4,"p":44,"st":0,"vgrow":1,"grow":1,"dim":0.4}'>
+  <div class="title">
+    <p class="kicker">The end, for now</p>
+    <h2>Back to the fire</h2>
+    <p class="sub">Prototype storybook. The world, villagers, roads, borders and railways on this page are generated live in your browser.</p>
+  </div>
+</section>
+
+</main>
+
+<script src="world.js"></script>
+<script src="sprites.js"></script>
+<script src="story.js"></script>
+</body>
+</html>
