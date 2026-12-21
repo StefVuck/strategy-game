@@ -147,13 +147,12 @@ fn ground_from(xz: vec2<f32>, f0: vec4<f32>, f1: vec4<f32>, f2: vec4<f32>, f3: v
 // Each lattice point that can show this frame (on screen, grown in) decides its look once.
 @compute @workgroup_size(8, 8)
 fn cs_look(@builtin(global_invocation_id) gid: vec3<u32>) {
-    let n = lat.a.w;
-    if i32(gid.x) >= n || i32(gid.y) >= n {
+    let side = lat_window();
+    if i32(gid.x) >= side || i32(gid.y) >= side {
         return;
     }
-    let s = vec2<i32>(gid.xy);
-    let c = lat_point_of(s);
-    let idx = u32(s.y * n + s.x);
+    let c = lat.a.xy + vec2<i32>(gid.xy);
+    let idx = lat_slot(c);
     if lat_weight(c) <= 0.01 {
         return;
     }
@@ -167,4 +166,5 @@ fn cs_look(@builtin(global_invocation_id) gid: vec3<u32>) {
     let g = ground_from(xz, f[0], f[1], f[2], f[3]);
     lat_out[idx].pk.x = pack4x8unorm(g.albedo);
     lat_out[idx].pk.y = pack4x8unorm(g.normal);
+    lat_out[idx].pk.w = lat_stamp();
 }

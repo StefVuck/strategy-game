@@ -12,9 +12,9 @@
 //     `m` points) gives each pixel its ground point; the pixel takes the dab nearest on screen
 //     (`dab_at`) and reads that dab's look. No pixel shades the ground.
 struct Lattice {
-    a: vec4<i32>, // store window's first lattice index x, z; mesh tiles per row; store side n
+    a: vec4<i32>, // window's first lattice index x, z; mesh tiles per row; store side n
     b: vec4<f32>, // fine spacing (m), k, grow (0..1), mesh step m (lattice points)
-    s: vec4<f32>, // target size (px)
+    s: vec4<f32>, // target size (px); window side (lattice points, at most n); frame stamp
 }
 @group(1) @binding(0) var<uniform> lat: Lattice;
 
@@ -23,7 +23,7 @@ struct LatPoint {
     f1: vec4<f32>,  // river flow xz, bank feature, whitewater/plume
     key: vec4<i32>, // lattice index xz, spacing and detail band (f32 bits; 0: never written)
     // rgba8 each: x the dab's material (G-buffer albedo), y its normal + surface class,
-    // z its lit colour (a: light level / 8), w unused.
+    // z its lit colour (a: light level / 8); w the frame stamp of the look (`lat_stamp`).
     pk: vec4<u32>,
 }
 @group(1) @binding(1) var<storage, read> lat_pts: array<LatPoint>;
@@ -35,11 +35,22 @@ fn lat_slot(c: vec2<i32>) -> u32 {
     return u32(s.y * n + s.x);
 }
 
-// The lattice point held by store slot `s`.
-fn lat_point_of(s: vec2<i32>) -> vec2<i32> {
-    let n = lat.a.w;
-    let lo = lat.a.xy;
-    return lo + (((s - lo) % n) + n) % n;
+// The window's side in lattice points. The store is sized for the widest window of the zoom
+// octave, so it is not reallocated while zooming; the passes run over the window only.
+fn lat_window() -> i32 {
+    return i32(lat.s.z);
+}
+
+// This frame's stamp (never 0). A point's look (pk.x, pk.y) belongs to this frame only when
+// its pk.w holds the stamp: a point off screen or not yet grown in keeps whatever an earlier
+// frame left, which must not be read, or the picture would depend on where the camera has been.
+fn lat_stamp() -> u32 {
+    return u32(lat.s.w);
+}
+
+// The key a lattice point holds once synthesised for this view.
+fn lat_key(c: vec2<i32>) -> vec4<i32> {
+    return vec4<i32>(c, bitcast<i32>(lat.b.x), bitcast<i32>(ground_band()));
 }
 
 // A point's weight in `dab_at` (coarse points 1; finer ones grow in over the zoom).
@@ -55,18 +66,17 @@ fn surface_y(f0: vec4<f32>) -> f32 {
 
 @compute @workgroup_size(8, 8)
 fn cs_expand(@builtin(global_invocation_id) gid: vec3<u32>) {
-    let n = lat.a.w;
-    if i32(gid.x) >= n || i32(gid.y) >= n {
+    let side = lat_window();
+    if i32(gid.x) >= side || i32(gid.y) >= side {
         return;
     }
-    let s = vec2<i32>(gid.xy);
-    let c = lat_point_of(s);
-    let idx = u32(s.y * n + s.x);
+    let c = lat.a.xy + vec2<i32>(gid.xy);
+    let idx = lat_slot(c);
     // The detail band is part of the key: a point synthesised at another zoom holds other
     // detail than trees, houses and props find now with `ground_at` (a band is never 0, so a
     // slot that was never written matches nothing).
     let texel = ground_band();
-    let key = vec4<i32>(c, bitcast<i32>(lat.b.x), bitcast<i32>(texel));
+    let key = lat_key(c);
     if all(lat_out[idx].key == key) {
         return;
     }
@@ -75,15 +85,21 @@ fn cs_expand(@builtin(global_invocation_id) gid: vec3<u32>) {
     lat_out[idx] = LatPoint(f[0], f[1], key, vec4<u32>(0u));
 }
 
+// A point's fields, from the nearest point of the window: slots past it hold whatever an
+// earlier view left there.
+fn lat_f0_in_window(c: vec2<i32>) -> vec4<f32> {
+    return lat_out[lat_slot(clamp(c, lat.a.xy, lat.a.xy + lat_window() - 1))].f0;
+}
+
 // Bed and bank distance at a world point, bilinear over the stored lattice points.
 fn lat_bed_bank(xz: vec2<f32>) -> vec2<f32> {
     let q = xz / lat.b.x;
     let i = vec2<i32>(floor(q));
     let t = q - vec2<f32>(i);
-    let a = lat_out[lat_slot(i)].f0;
-    let b = lat_out[lat_slot(i + vec2<i32>(1, 0))].f0;
-    let c = lat_out[lat_slot(i + vec2<i32>(0, 1))].f0;
-    let d = lat_out[lat_slot(i + vec2<i32>(1, 1))].f0;
+    let a = lat_f0_in_window(i);
+    let b = lat_f0_in_window(i + vec2<i32>(1, 0));
+    let c = lat_f0_in_window(i + vec2<i32>(0, 1));
+    let d = lat_f0_in_window(i + vec2<i32>(1, 1));
     return mix(mix(a.xz, b.xz, t.x), mix(c.xz, d.xz, t.x), t.y);
 }
 

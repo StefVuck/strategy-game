@@ -4,7 +4,8 @@
 //! same picture, a reloaded world shows nothing of the last one, every dab has a material.
 //!
 //! Without an adapter the tests pass without checking anything, unless
-//! `VIEWER_REQUIRE_GPU` is set (CI sets it).
+//! `VIEWER_REQUIRE_GPU` is set (CI sets it). With `CDLOD_TEST_DUMP=<dir>` each compared pair
+//! is written there as PPM images.
 
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
@@ -100,6 +101,16 @@ fn differing(a: &[u8], b: &[u8]) -> f64 {
 
 fn assert_same(a: &[u8], b: &[u8], what: &str) {
     let d = differing(a, b);
+    if let Ok(dir) = std::env::var("CDLOD_TEST_DUMP") {
+        for (n, x) in [("a", a), ("b", b)] {
+            let mut ppm = format!("P6\n{W} {H}\n255\n").into_bytes();
+            for px in x.chunks_exact(4) {
+                ppm.extend_from_slice(&px[..3]);
+            }
+            std::fs::write(format!("{dir}/{}-{n}.ppm", what.replace(' ', "_")), ppm).unwrap();
+        }
+        eprintln!("{what}: {:.3}%", d * 100.0);
+    }
     assert!(d <= SAME_PICTURE, "{what}: {:.2}% of pixels differ", d * 100.0);
 }
 

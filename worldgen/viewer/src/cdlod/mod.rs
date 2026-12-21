@@ -37,6 +37,8 @@ use config::{FloatingOrigin, ScaleConfig};
 use river_sdf::{RiverMouthKind, RiverSegment, extract_river_network};
 
 const NO_WATER: f32 = -1.0e5;
+/// Steps per octave of the area round the view (`tile_rect` span) as the zoom changes.
+const SPAN_STEPS_PER_OCTAVE: f32 = 8.0;
 const TILE_RES: u32 = 1024;
 /// Shadow map texels across the view's shadow window: about 0.85 m at 300 m half-width,
 /// finer than an art pixel.
@@ -731,7 +733,11 @@ impl CdlodRenderer {
         // The terrain tile likewise moves in whole steps of 8 tile texels, so its texels stay
         // pinned to the world (heights, water depth and coastlines are read from them) and it
         // is rebuilt only when the view crosses a step, not every frame of a pan.
-        let span = (half_width_m * 2.8).clamp(1_600.0, ww_m.max(wh_m) as f32);
+        // The span also sets the ground's detail band (`ground_band`), which keys every stored
+        // lattice point: it moves in steps of an eighth of an octave, so a zoom rebuilds the
+        // stored ground once a step, not on every frame.
+        let span = ((half_width_m * 2.8).log2() * SPAN_STEPS_PER_OCTAVE).ceil() / SPAN_STEPS_PER_OCTAVE;
+        let span = span.exp2().clamp(1_600.0, ww_m.max(wh_m) as f32);
         let tile_step = span / TILE_RES as f32 * 8.0;
         let tile_min = |c: f64, size_m: f64| {
             let lo = ((c as f32) - span * 0.5).clamp(0.0, (size_m as f32 - span).max(0.0));

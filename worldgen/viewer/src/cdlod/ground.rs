@@ -25,6 +25,8 @@ pub(super) struct Ground {
     tile_ib: wgpu::Buffer,
     /// The lattice point store (ground_expand.wgsl `LatPoint`, 64 bytes) and its side.
     store: Option<(wgpu::Buffer, i32)>,
+    /// Counts frames for `lat_stamp` (ground_expand.wgsl).
+    stamp: u32,
 }
 
 /// What the ground needs to know about the view.
@@ -203,6 +205,7 @@ impl Ground {
             uniform: lattice_buf,
             tile_ib: lattice_ib,
             store: None,
+            stamp: 0,
         }
     }
 
@@ -223,20 +226,36 @@ impl Ground {
         shadow_samp: &wgpu::Sampler,
         palette_view: &wgpu::TextureView,
     ) -> GroundFrame {
+        // Exact in an f32, never 0.
+        self.stamp = self.stamp % (1 << 23) + 1;
         let f = v.art_px_m.max(0.25).log2();
         let k = f.ceil();
         let fine = (k - 1.0).exp2();
         let grow = k - f;
-        let hh = v.half_width_m * v.out[1] as f32 / v.out[0].max(1) as f32;
-        let r = (v.half_width_m.powi(2) + (hh / v.eye_up.max(0.2)).powi(2)).sqrt() * 1.15 + 30.0;
         let tile_m = 8.0 * fine;
+        // Lattice points per side of a window covering the ground under the screen at
+        // half-width `half_m`, foreshortened by the pitch, with a margin for relief.
+        let aspect = v.out[1] as f32 / v.out[0].max(1) as f32;
+        let reach = |half_m: f32| {
+            let hh = half_m * aspect;
+            (half_m.powi(2) + (hh / v.eye_up.max(0.2)).powi(2)).sqrt() * 1.15 + 30.0
+        };
+        let r = reach(v.half_width_m);
         let i0 = ((v.focus_world[0] - r) / tile_m).floor() as i32 * 8;
         let j0 = ((v.focus_world[1] - r) / tile_m).floor() as i32 * 8;
         let tiles = (2.0 * r / tile_m).ceil() as i32 + 1;
-        // The point store covers the window plus a lattice point of neighbours each side; it
-        // only grows (a new side re-keys every slot, so everything is synthesised again).
-        let n = tiles * 8 + 4;
-        if self.store.as_ref().is_none_or(|(_, sn)| *sn != n) {
+        let side = tiles * 8 + 4;
+        // The store holds the widest window of this zoom octave (the spacing stays the same
+        // across it), so zooming within an octave keeps every stored point. It only grows; a
+        // new side moves every slot, so everything is synthesised again.
+        let octave_top = v.half_width_m * k.exp2() / v.art_px_m.max(0.25);
+        let need = (2.0 * reach(octave_top) / tile_m).ceil() as i32 * 8 + 12;
+        // Capped at what one binding may hold (a software adapter allows 128 MiB): the window
+        // still fits, and zooming then reuses the store as long as it does.
+        let max_n = ((device.limits().max_storage_buffer_binding_size as u64 / 64) as f64).sqrt() as i32;
+        let want = (need + 16).min(max_n).max(side);
+        if self.store.as_ref().is_none_or(|(_, sn)| *sn < want) {
+            let n = want;
             let buf = device.create_buffer(&wgpu::BufferDescriptor {
                 label: Some("cdlod lattice points"),
                 size: (n as u64) * (n as u64) * 64,
@@ -245,12 +264,17 @@ impl Ground {
             });
             self.store = Some((buf, n));
         }
-        let store = &self.store.as_ref().unwrap().0;
+        let (store, n) = self.store.as_ref().map(|(b, n)| (b, *n)).unwrap();
         let mesh_tiles = (tiles + MESH_STEP - 1) / MESH_STEP;
         let mut bytes = [0u8; 48];
         bytes[0..16].copy_from_slice(bytemuck::cast_slice(&[i0 - 2, j0 - 2, mesh_tiles, n]));
         bytes[16..32].copy_from_slice(bytemuck::cast_slice(&[fine, k, grow, MESH_STEP as f32]));
-        bytes[32..48].copy_from_slice(bytemuck::cast_slice(&[v.out[0] as f32, v.out[1] as f32, 0.0, 0.0f32]));
+        bytes[32..48].copy_from_slice(bytemuck::cast_slice(&[
+            v.out[0] as f32,
+            v.out[1] as f32,
+            side as f32,
+            self.stamp as f32,
+        ]));
         queue.write_buffer(&self.uniform, 0, &bytes);
         let surface_bg = device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("cdlod lattice bg"),
@@ -275,7 +299,7 @@ impl Ground {
             surface_bg,
             store_bg,
             instances: (mesh_tiles * mesh_tiles) as u32,
-            groups: (n as u32).div_ceil(8),
+            groups: (side as u32).div_ceil(8),
         }
     }
 

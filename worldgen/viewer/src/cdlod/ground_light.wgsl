@@ -24,22 +24,32 @@ fn lt_shade(id: u32, idx: i32) -> vec3<f32> {
     return textureLoad(lt_palette, vec2<i32>(clamp(idx, 0, 5), i32(id) - 1), 0).rgb;
 }
 
-// The stored dab nearest a world point: its surface height and normal + class.
-fn lt_at(xz: vec2<f32>) -> LatPoint {
-    return lat_out[lat_slot(vec2<i32>(round(xz / lat.b.x)))];
+// The stored dab nearest a world point: its surface height and normal + class. A point not
+// synthesised for this view (outside the window) reads as `me`, the dab being lit; one not
+// looked at this frame has no class or normal. Either way the answer does not depend on
+// what earlier frames left in the store.
+fn lt_at(xz: vec2<f32>, me: LatPoint) -> LatPoint {
+    let c = vec2<i32>(round(xz / lat.b.x));
+    var p = lat_out[lat_slot(c)];
+    if any(p.key != lat_key(c)) {
+        p = me;
+    }
+    if p.pk.w != lat_stamp() {
+        p.pk = vec4<u32>(0u);
+    }
+    return p;
 }
 
 const CANOPY_TOP_M: f32 = 12.0;
 
 @compute @workgroup_size(8, 8)
 fn cs_light_dab(@builtin(global_invocation_id) gid: vec3<u32>) {
-    let n_side = lat.a.w;
-    if i32(gid.x) >= n_side || i32(gid.y) >= n_side {
+    let side = lat_window();
+    if i32(gid.x) >= side || i32(gid.y) >= side {
         return;
     }
-    let s = vec2<i32>(gid.xy);
-    let c = lat_point_of(s);
-    let idx = u32(s.y * n_side + s.x);
+    let c = lat.a.xy + vec2<i32>(gid.xy);
+    let idx = lat_slot(c);
     if lat_weight(c) <= 0.01 {
         return;
     }
@@ -79,14 +89,14 @@ fn cs_light_dab(@builtin(global_invocation_id) gid: vec3<u32>) {
         for (var k = 0; k < 8; k++) {
             let a = f32(k) * 0.7853982;
             let d = vec2<f32>(cos(a), sin(a));
-            let q0 = lt_at(xz + d * art * 2.0);
+            let q0 = lt_at(xz + d * art * 2.0, pt);
             let h0 = surface_y(q0.f0) + select(0.0, CANOPY_TOP_M, unpack4x8unorm(q0.pk.y).w > 0.85);
             let v0 = vec3<f32>(d.x * art * 2.0, h0 - top0, d.y * art * 2.0);
             let l0 = length(v0);
             if l0 > 0.15 && l0 < reach_near {
                 occ_near += max(dot(n, v0 / l0) - 0.12, 0.0) * (1.0 - l0 / reach_near);
             }
-            let q1 = lt_at(xz + d * art * 9.0);
+            let q1 = lt_at(xz + d * art * 9.0, pt);
             let q1c = unpack4x8unorm(q1.pk.y).w;
             let h1 = surface_y(q1.f0) + select(0.0, CANOPY_TOP_M, q1c > 0.85);
             let v1 = vec3<f32>(d.x * art * 9.0, h1 - top0, d.y * art * 9.0);
@@ -117,7 +127,7 @@ fn cs_light_dab(@builtin(global_invocation_id) gid: vec3<u32>) {
         var nsum = n;
         let offs = array<vec2<f32>, 4>(right * 2.0, -right * 2.0, up * 2.0, -up * 2.0);
         for (var k = 0; k < 4; k++) {
-            let q = unpack4x8unorm(lt_at(xz + offs[k]).pk.y);
+            let q = unpack4x8unorm(lt_at(xz + offs[k], pt).pk.y);
             if abs(q.w - sclass) < 0.01 {
                 nsum += normalize(q.xyz * 2.0 - 1.0);
             }
@@ -129,7 +139,7 @@ fn cs_light_dab(@builtin(global_invocation_id) gid: vec3<u32>) {
         // Crag lip: rock breaking over an edge, lit side up (the dab one art pixel up-screen).
         li.crag_lip = false;
         if sclass > 0.70 && sclass < 0.84 {
-            let nq = unpack4x8unorm(lt_at(xz + up).pk.y);
+            let nq = unpack4x8unorm(lt_at(xz + up, pt).pk.y);
             let nn = normalize(nq.xyz * 2.0 - 1.0);
             li.crag_lip = nq.w > 0.45 && dot(n, nn) < CRAG_LIP_COS && n.y > nn.y;
         }

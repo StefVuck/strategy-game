@@ -23,8 +23,14 @@ fn dab_at(xz: vec2<f32>, to_px: mat2x2<f32>, art_px_m: f32) -> vec2<f32> {
     let base = vec2<i32>(round(xz / fine));
     var best = xz;
     var best_d = 1e9;
+    let lo = lat.a.xy;
+    let hi = lo + lat_window() - 1;
     for (var j = 0; j < 9; j++) {
         let c = base + vec2<i32>(j % 3 - 1, j / 3 - 1);
+        // Points past the window hold whatever an earlier view left in their slots.
+        if any(c < lo) || any(c > hi) {
+            continue;
+        }
         let cxz = vec2<f32>(c) * fine;
         let off = abs(to_px * (cxz - xz));
         // Points on the coarse lattice (both indices even) are full. New ones each grow in
@@ -53,7 +59,7 @@ fn vs_lattice(@builtin(vertex_index) vi: u32, @builtin(instance_index) ti: u32) 
     let m = i32(lat.b.w);
     let fine = lat.b.x;
     let lo = lat.a.xy;
-    let hi = lo + lat.a.w - 1;
+    let hi = lo + lat_window() - 1;
     let t0 = lo + vec2<i32>(i32((ti % tpr) * 8u), i32((ti / tpr) * 8u)) * m;
     var o: GridOut;
     // A tile wholly off screen draws nothing.
@@ -98,7 +104,7 @@ fn vs_lattice_shadow(@builtin(vertex_index) vi: u32, @builtin(instance_index) ti
     let m = i32(lat.b.w);
     let fine = lat.b.x;
     let lo = lat.a.xy;
-    let hi = lo + lat.a.w - 1;
+    let hi = lo + lat_window() - 1;
     let t0 = lo + vec2<i32>(i32((ti % tpr) * 8u), i32((ti / tpr) * 8u)) * m;
     let tc = clamp(t0 + 4 * m, lo, hi);
     let tcx = vec2<f32>(tc) * fine;
