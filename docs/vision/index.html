@@ -21,6 +21,17 @@
   </ol>
 </header>
 
+<div id="card">
+  <div class="top"><canvas width="64" height="76"></canvas><div><div class="name"></div><div class="role"></div><div class="traits"></div></div></div>
+  <div class="bars">
+    <label>Food</label><div><i class="food"></i></div>
+    <label>Warmth</label><div><i class="warmth"></i></div>
+    <label>Rest</label><div><i class="rest"></i></div>
+  </div>
+  <div class="task"></div>
+  <div class="thought"></div>
+</div>
+
 <aside id="hud">
   <div id="eye"></div>
   <div id="panel"></div>
@@ -69,28 +80,67 @@
 <section class="step" data-cam='{"at":"V","L":8,"p":36,"st":0,"labels":1}'>
   <div class="page">
     <h3>Everyone has a name</h3>
-    <p class="drop">The game opens close to the ground, in a low three-quarter view where the villagers are the biggest things on screen. There are only a few of them, and each one matters: Edda and Osric fell trees, Wynn and Cuthbert forage, Hild carries water up from the river, Aelf keeps the fire.</p>
-    <p>You do not steer them step by step. You set jobs and priorities, mark trees for felling and places for building, and they get on with it. The pleasure is in watching a plan turn into people walking about.</p>
+    <p class="drop">The game opens close to the ground, in a low three-quarter view where the villagers are the biggest things on screen. There are only a few of them, and each one matters: Edda and Osric fell trees, Wynn forages, Hild carries water up from the river, Bran builds, Cuthbert breaks stone, and old Aelf keeps the fire.</p>
+    <p>The pleasure of this stage is watching a plan turn into people walking about.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"EDDA","dx":-3,"L":12,"p":36,"st":0,"card":1}'>
+  <div class="page">
+    <h3>A closer look</h3>
+    <p class="drop">Pick anyone and the game tells you who they are: their job, a couple of traits, how hungry, cold and tired they are, what they are doing right now and what is on their mind.</p>
+    <p>Traits are few and each one changes behaviour you can see. An early riser starts work at first light; a glutton eats into the stores; someone homesick works slower until the village feels like home. There are no skill trees or relationship webs here, just enough to make seven people distinct.</p>
   </div>
 </section>
 
 <section class="step" data-cam='{"at":"V","dx":2,"L":8,"p":38,"st":0,"labels":1,"needs":1}'>
   <div class="page">
     <h3>Needs are the clock</h3>
-    <p>Each villager carries a small set of needs: <span class="swatch food"></span> food and <span class="swatch warm"></span> warmth to start with, perhaps rest and mood later. They tick down all the time, so the village is never quite safe.</p>
+    <p>Each villager carries a small set of needs: <span class="swatch food"></span> food and <span class="swatch warm"></span> warmth on their label, with rest shown when you look closer. They tick down all the time, so the village is never quite safe.</p>
     <p>This is the only stage where an individual can die of something you could have prevented, and that is the point. It teaches the player what the later stages are abstracting away.</p>
   </div>
 </section>
 
-<section class="step" data-cam='{"at":"V","L":3,"p":44,"st":0,"ring":1}'>
+<section class="step" data-cam='{"at":"V","dx":-2,"dy":-4,"L":5,"p":40,"st":0,"orders":1}'>
   <div class="page">
-    <h3>What is near is what you have</h3>
-    <p class="drop">There is no trade and no road network yet. Wood, berries, water and stone are whatever lies within a morning&rsquo;s walk of the fire, and every trip costs time that could have been spent on something else.</p>
-    <p>So where you put your first fire is the first real decision of the game. A river bend with woodland on one side and open ground on the other is a good start; a bare hillside is a hard one. The generated geography (ADR 0019) earns its keep from minute one.</p>
+    <h3>Orders, not steps</h3>
+    <p class="drop">You never tell Edda which tree to cut. You mark a stand of trees for felling, bushes for harvest, an outcrop for quarrying, a patch of ground as the stockpile and a plot for a new cottage.</p>
+    <p>Villagers pick the work up themselves by job and priority, nearest first, and stop when a need gets urgent. Every order you give is a place on the map, so the screen always shows what the village is trying to do.</p>
   </div>
 </section>
 
-<section class="step" data-cam='{"at":"V","L":6,"p":40,"st":0,"winter":1,"labels":1,"needs":1}'>
+<section class="step" data-cam='{"at":"SITE","L":10,"p":38,"st":0,"build":0.3,"orders":0.4}'>
+  <div class="page">
+    <h3>Raising a roof</h3>
+    <p class="drop">A building goes up in stages you can watch: pegs and string, a timber frame, wattle and daub walls, then thatch. Each stage needs materials carried to the site, so a plot far from the woodpile takes longer to finish.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"SITE","L":10,"p":38,"st":0,"build":1}'>
+  <div class="page">
+    <h3>Built by hand</h3>
+    <p>Because building is just more work for the same few people, it competes with everything else. If Bran goes hungry, the roof waits. If you pull Edda off felling to help, the woodpile shrinks.</p>
+    <p>Choosing what to build, and when, is the main strategic decision of the Hearth: a cottage for a new family, a granary for winter, a pen for the sheep.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","L":3,"p":44,"st":0,"ring":1,"build":1}'>
+  <div class="page">
+    <h3>What is near is what you have</h3>
+    <p class="drop">There is no trade and no road network yet. Timber, berries, stone and water are whatever lies within a morning&rsquo;s walk of the fire, and every trip costs time that could have been spent on something else.</p>
+    <p>So where you put your first fire is the first real decision of the game. A river bend with woodland on one side, open ground on the other and stone within reach is a good start; a bare hillside is a hard one. The generated geography (ADR 0019) earns its keep from minute one.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","L":8,"p":38,"st":0,"night":1,"build":1,"labels":0.6}'>
+  <div class="page">
+    <h3>Nightfall</h3>
+    <p class="drop">When the light goes, people go home. Windows glow, smoke rises from the chimneys and the village shrinks to the circle of the fire. Someone has to keep it going all night, and the woodpile pays for it.</p>
+    <p>Days are short in play, a few minutes each, so the rhythm of work, food and sleep is something you feel rather than manage. Night is also where later threats could live: wolves at the edge of the firelight, or a fire left untended.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","L":6,"p":40,"st":0,"winter":1,"labels":1,"needs":1,"build":1}'>
   <div class="page">
     <h3>Winter is the exam</h3>
     <p>Seasons give the Hearth its rhythm. Spring and summer are for gathering and building; autumn is for filling the stores; winter is when you find out whether you did enough. Warmth drains faster, the bushes are bare and firewood burns quickly.</p>
@@ -98,10 +148,10 @@
   </div>
 </section>
 
-<section class="step" data-cam='{"at":"V","dy":2,"L":4,"p":42,"st":0,"vgrow":1}'>
+<section class="step" data-cam='{"at":"V","dx":2,"dy":2,"L":4,"p":42,"st":0,"vgrow":1,"build":1}'>
   <div class="page">
     <h3>The threshold</h3>
-    <p>Growth itself opens the next stage. A rough first rule: once the village has a granary, a dozen or more people, and has survived a winter, a steward arrives and offers to run the day-to-day.</p>
+    <p>Growth itself opens the next stage. A rough first rule: once the village has a granary, a dozen or more people, a pen of animals, and has survived a winter, a steward arrives and offers to run the day-to-day.</p>
     <p>Accepting is the moment the camera lifts. Your villagers keep working exactly as before, but the game now trusts them to do it without you.</p>
   </div>
 </section>

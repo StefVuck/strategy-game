@@ -164,6 +164,7 @@ function villager(tunic, frame, carry) {
     if (carry === 'log') { for (let x = 0; x < 5; x++) p(x, 0, PAL.bark[x < 2 ? 4 : 3]); }
     if (carry === 'berry') { p(1, 0, '#b8324a'); p(2, 0, '#c84a5a'); p(3, 0, '#8a2236'); }
     if (carry === 'water') { p(1, 0, PAL.rock[3]); p(2, 0, PAL.water[3]); p(3, 0, PAL.rock[2]); }
+    if (carry === 'stone') { p(1, 0, PAL.rock[4]); p(2, 0, PAL.rock[5]); p(3, 0, PAL.rock[3]); }
     p(2, 1, '#4a3428'); p(1, 2, '#e2b48c'); p(2, 2, '#e8c09a'); p(3, 2, '#c8966e');
     for (let y = 3; y < 6; y++) { p(1, y, tunic); p(2, y, tunic); p(3, y, 'rgba(0,0,0,0.25)'); p(3, y, tunic); }
     p(3, 4, 'rgba(20,20,30,0.35)'); p(3, 5, 'rgba(20,20,30,0.35)');
@@ -194,6 +195,78 @@ function townIcon(capital, color) {
   });
 }
 
+
+// A cottage in four stages of building: pegs and frame, walls, half-thatched, done.
+function cottageStage(stage) {
+  const w = 17, h = 14, roofH = 7;
+  return makeSprite(w, h, 8, h - 1, p => {
+    const post = (x, y0) => { for (let y = y0; y < h; y++) p(x, y, PAL.bark[x < 8 ? 3 : 2]); };
+    if (stage === 0) {
+      for (const x of [1, w - 2]) { p(x, h - 1, PAL.bark[3]); p(x, h - 2, PAL.bark[4]); }
+      for (let x = 1; x < w - 1; x++) if (x % 2) p(x, h - 1, 'rgba(240,230,200,0.8)');
+      return;
+    }
+    if (stage >= 2) for (let y = roofH; y < h; y++) for (let x = 1; x < w - 1; x++) {
+      if (stage === 2 && y < roofH + 2 && x > 9) continue;
+      p(x, y, PAL.plaster[x < w * 0.62 ? 3 : 1]);
+    }
+    for (const x of [1, 5, 11, w - 2]) post(x, roofH);
+    for (let x = 1; x < w - 1; x++) p(x, roofH, PAL.bark[3]);
+    for (let y = 0; y < roofH; y++) {
+      const inset = Math.max(0, roofH - 1 - y - 3);
+      for (let x = inset; x < w - inset; x++) {
+        const rafter = x % 4 === 1 || y === roofH - 1 || y === 0;
+        if (stage === 3 && x < w * 0.55) { p(x, y, PAL.thatch[x < w / 2 ? 4 : 2]); continue; }
+        if (rafter) p(x, y, PAL.bark[y === roofH - 1 ? 2 : 4]);
+      }
+    }
+    if (stage >= 2) { for (let y = h - 4; y < h; y++) { p(5, y, PAL.bark[1]); p(6, y, PAL.bark[2]); } }
+  });
+}
+
+function boulder(seed, big) {
+  const w = big ? 9 : 6, h = big ? 6 : 4;
+  return makeSprite(w, h, Math.floor(w / 2), h - 1, p => {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const d = Math.hypot((x - w / 2 + 0.5) / (w / 2), (y - h + 1) / h * 1.05);
+      if (d > 1) continue;
+      const lit = -(x - w / 2) / w - (y - h / 2) / h;
+      let s = lit > 0.25 ? 5 : lit > -0.05 ? 4 : lit > -0.35 ? 3 : 2;
+      if (ihash(x, y, seed) < 0.15) s = Math.max(1, s - 1);
+      p(x, y, PAL.rock[s]);
+    }
+  });
+}
+
+function sheep(frame) {
+  return makeSprite(6, 5, 3, 4, p => {
+    for (let x = 1; x < 5; x++) { p(x, 1, PAL.plaster[5]); p(x, 2, PAL.plaster[x < 3 ? 4 : 3]); }
+    p(2, 0, PAL.plaster[5]); p(3, 0, PAL.plaster[4]);
+    p(5, 1, '#3a3030'); p(5, 2, '#2a2228');
+    if (frame) { p(1, 3, '#2a2228'); p(4, 3, '#2a2228'); } else { p(2, 3, '#2a2228'); p(3, 3, '#2a2228'); }
+  });
+}
+
+function fencePost() {
+  return makeSprite(1, 3, 0, 2, p => { p(0, 0, PAL.bark[4]); p(0, 1, PAL.bark[3]); p(0, 2, PAL.bark[2]); });
+}
+
+function markFlag(col) {
+  return makeSprite(4, 6, 0, 5, p => {
+    for (let y = 0; y < 6; y++) p(0, y, PAL.bark[1]);
+    for (let y = 0; y < 3; y++) for (let x = 1; x < 4 - (y === 1 ? 0 : 1); x++) p(x, y, col);
+  });
+}
+
+function selectRing() {
+  return makeSprite(11, 5, 5, 2, p => {
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 11; x++) {
+      const d = Math.hypot((x - 5) / 5.4, (y - 2) / 2.4);
+      if (d > 0.8 && d <= 1.05) p(x, y, '#f6e4a0');
+    }
+  });
+}
+
 function buildSprites() {
   const S = {};
   S.broad = [];
@@ -210,7 +283,14 @@ function buildSprites() {
   S.logs = [];
   for (let n = 0; n <= 12; n++) S.logs.push(logPile(n));
   S.basket = [basket(false), basket(true)];
-  S.villager = TUNICS.map(t => ['', 'log', 'berry', 'water'].map(c => [villager(t, 0, c), villager(t, 1, c)]));
+  S.villager = TUNICS.map(t => ['', 'log', 'berry', 'water', 'stone'].map(c => [villager(t, 0, c), villager(t, 1, c)]));
   S.fire = [0, 0.13, 0.26].map(fireSprite);
+  S.stage = [0, 1, 2, 3].map(cottageStage);
+  S.boulder = [boulder(1, true), boulder(2, false), boulder(3, true), boulder(4, false)];
+  S.sheep = [sheep(0), sheep(1)];
+  S.post = fencePost();
+  S.flagAxe = markFlag('#e0603a');
+  S.flagPick = markFlag('#e8c048');
+  S.ring = selectRing();
   return S;
 }

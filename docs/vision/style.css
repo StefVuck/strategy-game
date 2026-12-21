@@ -97,3 +97,23 @@ table.arc tr:first-child td { border-top: none; }
   #hud { left: 10px; right: 10px; bottom: 10px; }
   .ribbon { top: 8px; }
 }
+
+#card {
+  position: fixed; left: 0; top: 0; z-index: 2; width: 260px; opacity: 0; pointer-events: none;
+  background: var(--paper); border: 1px solid var(--paper-edge); border-radius: 4px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); padding: 12px 14px; font-size: 15px; line-height: 1.35;
+  transition: opacity 0.3s;
+}
+#card .top { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+#card canvas { width: 64px; height: 76px; image-rendering: pixelated; border: 1px solid var(--paper-edge); border-radius: 3px; }
+#card .name { font: 24px "IM Fell English SC", Georgia, serif; color: var(--accent); }
+#card .role { font-style: italic; color: var(--ink-soft); }
+#card .traits span { display: inline-block; font-size: 12px; background: rgba(90, 74, 68, 0.12); border-radius: 8px; padding: 0 7px; margin: 3px 4px 0 0; }
+#card .bars { display: grid; grid-template-columns: 58px 1fr; gap: 3px 8px; align-items: center; font-size: 13px; }
+#card .bars div { height: 7px; background: rgba(42, 32, 38, 0.18); border-radius: 2px; overflow: hidden; }
+#card .bars i { display: block; height: 100%; }
+#card .bars .food { background: #d8a848; }
+#card .bars .warmth { background: #e0603a; }
+#card .bars .rest { background: #6a8ac0; }
+#card .task { margin-top: 8px; font-weight: 600; }
+#card .thought { font-style: italic; color: var(--ink-soft); }
