@@ -11,10 +11,19 @@ use super::config::FloatingOrigin;
 use super::gpu::*;
 use super::*;
 
+/// tree_parts.wgsl `PartArgs` with no parts: six vertices a part, then the counts.
+const PART_ARGS_EMPTY: [u32; 8] = [6, 0, 0, 0, 0, 0, 0, 0];
+
+fn trees_hidden() -> bool {
+    static HIDDEN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *HIDDEN.get_or_init(|| std::env::var_os("CDLOD_NO_TREES").is_some())
+}
+
 pub(super) struct Forest {
     forest_bgl: wgpu::BindGroupLayout,
     parts_cs_out_bgl: wgpu::BindGroupLayout,
     tree_parts_pipeline: wgpu::ComputePipeline,
+    tree_parts_done_pipeline: wgpu::ComputePipeline,
     tree_pipeline: wgpu::RenderPipeline,
     tree_shadow_pipeline: wgpu::RenderPipeline,
     house_pipeline: wgpu::RenderPipeline,
@@ -89,6 +98,15 @@ impl Forest {
                 layout: Some(&tree_parts_layout),
                 module: &tree_parts_shader,
                 entry_point: Some("cs_tree_parts"),
+                compilation_options: Default::default(),
+                cache: None,
+            });
+        let tree_parts_done_pipeline =
+            device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                label: Some("cdlod tree parts done pipeline"),
+                layout: Some(&tree_parts_layout),
+                module: &tree_parts_shader,
+                entry_point: Some("cs_tree_parts_done"),
                 compilation_options: Default::default(),
                 cache: None,
             });
@@ -202,7 +220,7 @@ impl Forest {
         );
         let part_args_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("cdlod tree part draw args"),
-            contents: bytemuck::cast_slice(&[6u32, 0, 0, 0]),
+            contents: bytemuck::cast_slice(&PART_ARGS_EMPTY),
             usage: wgpu::BufferUsages::STORAGE
                 | wgpu::BufferUsages::INDIRECT
                 | wgpu::BufferUsages::COPY_DST
@@ -225,6 +243,7 @@ impl Forest {
             forest_bgl,
             parts_cs_out_bgl,
             tree_parts_pipeline,
+            tree_parts_done_pipeline,
             tree_pipeline,
             tree_shadow_pipeline,
             house_pipeline,
@@ -373,11 +392,7 @@ impl Forest {
                     },
                 ],
             });
-            queue.write_buffer(
-                &self.part_args_buf,
-                0,
-                bytemuck::cast_slice(&[6u32, 0, 0, 0]),
-            );
+            queue.write_buffer(&self.part_args_buf, 0, bytemuck::cast_slice(&PART_ARGS_EMPTY));
             // No single trees at this zoom (the canopy shows the forest): leave the list empty.
             if tree_share(art_px_m) > 0.0 {
                 let mut cpass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
@@ -388,6 +403,8 @@ impl Forest {
                 cpass.set_bind_group(0, scene_bg, &[]);
                 cpass.set_bind_group(1, &out_bg, &[]);
                 cpass.dispatch_workgroups((side * side).div_ceil(64), 1, 1);
+                cpass.set_pipeline(&self.tree_parts_done_pipeline);
+                cpass.dispatch_workgroups(1, 1, 1);
             }
             self.cached_parts_key = parts_key;
         }
@@ -422,7 +439,7 @@ impl Forest {
         shadow: bool,
     ) {
         pass.set_bind_group(1, forest_bg, &[]);
-        if std::env::var_os("CDLOD_NO_TREES").is_none() {
+        if !trees_hidden() {
             pass.set_pipeline(if shadow { &self.tree_shadow_pipeline } else { &self.tree_pipeline });
             pass.draw_indirect(&self.part_args_buf, 0);
         }

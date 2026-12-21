@@ -389,6 +389,31 @@ impl CdlodRenderer {
         self.cached_tile_rect = [f32::NAN; 4];
         self.cached_shadow_key = [f32::NAN; 6];
         self.forest.invalidate();
+        self.ground.invalidate();
+    }
+
+    /// Tree parts drawn, and tree parts the last expansion tried to emit (more than drawn
+    /// when the list overflowed `MAX_TREE_PARTS`). Reads back from the GPU: for tools and tests.
+    pub fn tree_part_counts(&self, device: &wgpu::Device, queue: &wgpu::Queue) -> (u32, u32) {
+        let counts_buf = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("cdlod counts readback"),
+            size: 32,
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        let mut encoder = device.create_command_encoder(&Default::default());
+        encoder.copy_buffer_to_buffer(&self.forest.part_args_buf, 0, &counts_buf, 0, 32);
+        queue.submit([encoder.finish()]);
+        let cs = counts_buf.slice(..);
+        cs.map_async(wgpu::MapMode::Read, |_| {});
+        let _ = device.poll(wgpu::PollType::wait_indefinitely());
+        match cs.get_mapped_range() {
+            Ok(d) => {
+                let v: &[u32] = bytemuck::cast_slice(&d);
+                (v[1], v[4])
+            }
+            Err(_) => (0, 0),
+        }
     }
 
     pub fn world_size_m(&self) -> (f64, f64) {
@@ -588,6 +613,7 @@ impl CdlodRenderer {
         self.cached_tile_rect = [f32::NAN; 4];
         self.cached_shadow_key = [f32::NAN; 6];
         self.forest.invalidate();
+        self.ground.invalidate();
         self.borders
             .load_world(device, queue, world, self.scale.cell_m as f32);
     }
@@ -1219,22 +1245,13 @@ impl CdlodRenderer {
                 depth_or_array_layers: 1,
             },
         );
-        // Tree and part counts, for the snapshot log (CDLOD_COUNTS=1).
-        let counts_buf = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("cdlod counts readback"),
-            size: 32,
-            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
-            mapped_at_creation: false,
-        });
-        encoder.copy_buffer_to_buffer(&self.forest.part_args_buf, 0, &counts_buf, 16, 16);
         queue.submit([encoder.finish()]);
         if std::env::var_os("CDLOD_COUNTS").is_some() {
-            let cs = counts_buf.slice(..);
-            cs.map_async(wgpu::MapMode::Read, |_| {});
-            let _ = device.poll(wgpu::PollType::wait_indefinitely());
-            if let Ok(d) = cs.get_mapped_range() {
-                let v: &[u32] = bytemuck::cast_slice(&d);
-                eprintln!("tree parts {}", v[5]);
+            let (drawn, emitted) = self.tree_part_counts(device, queue);
+            if emitted > drawn {
+                eprintln!("tree parts {drawn} (emitted {emitted}: over the cap, some trees are incomplete)");
+            } else {
+                eprintln!("tree parts {drawn}");
             }
         }
 

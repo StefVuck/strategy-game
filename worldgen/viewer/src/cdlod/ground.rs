@@ -206,6 +206,11 @@ impl Ground {
         }
     }
 
+    /// Forget every stored lattice point (a new world, or a reset).
+    pub fn invalidate(&mut self) {
+        self.store = None;
+    }
+
     /// Places the lattice over the view (spacing and growth as `dab_at`; tiles covering the
     /// ground under the screen, foreshortened by the pitch, with a margin for relief) and
     /// makes the frame's bindings.

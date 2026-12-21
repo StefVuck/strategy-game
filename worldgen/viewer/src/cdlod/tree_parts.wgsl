@@ -12,11 +12,14 @@
 //
 // It reruns only when the view, the zoom or the forest changes (mod.rs `parts_key`).
 
+// The draw's indirect arguments, then the number of parts the pass tried to emit. Parts
+// past MAX_PARTS are dropped; `cs_tree_parts_done` sets the count the draw may use.
 struct PartArgs {
     vertex_count: u32,
-    instance_count: atomic<u32>,
+    instance_count: u32,
     first_vertex: u32,
     first_instance: u32,
+    emitted: atomic<u32>,
 }
 @group(1) @binding(4) var<storage, read_write> part_args: PartArgs;
 @group(1) @binding(5) var<storage, read_write> parts_out: array<Part>;
@@ -41,7 +44,7 @@ struct TreeCtx {
 }
 
 fn emit(t: TreeCtx, c: vec3<f32>, r: f32, ry: f32, kind: u32, mat: u32, tone: f32) {
-    let i = atomicAdd(&part_args.instance_count, 1u);
+    let i = atomicAdd(&part_args.emitted, 1u);
     if i < MAX_PARTS {
         var p: Part;
         p.a = vec4<f32>(c, r);
@@ -55,9 +58,12 @@ fn emit(t: TreeCtx, c: vec3<f32>, r: f32, ry: f32, kind: u32, mat: u32, tone: f3
 // A branch: a capsule from `p0` to `p1` of radius `r`, stored by its middle, radius, half
 // length and axis (in place of the slope normal, which a branch does not use).
 fn emit_limb(t: TreeCtx, p0: vec3<f32>, p1: vec3<f32>, r: f32, tone: f32) {
-    let i = atomicAdd(&part_args.instance_count, 1u);
     let len = length(p1 - p0);
-    if i < MAX_PARTS && len > 1e-3 {
+    if len <= 1e-3 {
+        return;
+    }
+    let i = atomicAdd(&part_args.emitted, 1u);
+    if i < MAX_PARTS {
         var p: Part;
         p.a = vec4<f32>((p0 + p1) * 0.5, max(r, 0.55 * fu.view.y));
         p.b = vec4<f32>(0.5 * len, f32(part_code(PART_LIMB, t.bark, t.leaf)), tone, 1.0);
@@ -83,6 +89,12 @@ fn box_seen(vp: mat4x4<f32>, lo: vec3<f32>, hi: vec3<f32>) -> bool {
         mx = max(mx, n);
     }
     return all(mx.xy >= vec2<f32>(-1.0)) && all(mn.xy <= vec2<f32>(1.0)) && mx.z >= 0.0 && mn.z <= 1.0;
+}
+
+// Runs once after `cs_tree_parts`: the draw never reads past the list.
+@compute @workgroup_size(1)
+fn cs_tree_parts_done() {
+    part_args.instance_count = min(atomicLoad(&part_args.emitted), MAX_PARTS);
 }
 
 @compute @workgroup_size(64)

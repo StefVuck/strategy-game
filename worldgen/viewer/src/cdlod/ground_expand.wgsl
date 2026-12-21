@@ -21,7 +21,7 @@ struct Lattice {
 struct LatPoint {
     f0: vec4<f32>,  // bed, water surface, signed bank distance, moisture
     f1: vec4<f32>,  // river flow xz, bank feature, whitewater/plume
-    key: vec4<i32>, // lattice index xz, spacing (f32 bits), 1 when written
+    key: vec4<i32>, // lattice index xz, spacing and detail band (f32 bits; 0: never written)
     // rgba8 each: x the dab's material (G-buffer albedo), y its normal + surface class,
     // z its lit colour (a: light level / 8), w unused.
     pk: vec4<u32>,
@@ -62,12 +62,15 @@ fn cs_expand(@builtin(global_invocation_id) gid: vec3<u32>) {
     let s = vec2<i32>(gid.xy);
     let c = lat_point_of(s);
     let idx = u32(s.y * n + s.x);
-    let key = vec4<i32>(c, bitcast<i32>(lat.b.x), 1);
+    // The detail band is part of the key: a point synthesised at another zoom holds other
+    // detail than trees, houses and props find now with `ground_at` (a band is never 0, so a
+    // slot that was never written matches nothing).
+    let texel = ground_band();
+    let key = vec4<i32>(c, bitcast<i32>(lat.b.x), bitcast<i32>(texel));
     if all(lat_out[idx].key == key) {
         return;
     }
     let xz = clamp(vec2<f32>(c) * lat.b.x, vec2<f32>(0.0), u.world.yz);
-    let texel = ground_band();
     let f = synth_at(xz, texel);
     lat_out[idx] = LatPoint(f[0], f[1], key, vec4<u32>(0u));
 }
