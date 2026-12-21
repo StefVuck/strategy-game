@@ -1,0 +1,68 @@
+# Checks the direction storybook (docs/vision) and publishes it to GitHub Pages
+# at /<repo>/vision/. It is plain HTML and JS, so nothing is built: a push that
+# only touches the storybook is live in about a minute. The latest push from any
+# branch wins; the build list names the branch it came from.
+name: Storybook (GitHub Pages)
+
+on:
+  push:
+    branches-ignore: [gh-pages]
+    paths: ["docs/vision/**", ".github/workflows/storybook-pages.yml", ".github/scripts/storybook-smoke.js"]
+  pull_request:
+    paths: ["docs/vision/**", ".github/workflows/storybook-pages.yml", ".github/scripts/storybook-smoke.js"]
+  workflow_dispatch:
+
+env:
+  FRONT_BRANCH: main
+  STORE: gh-pages
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax
+        run: for f in docs/vision/*.js; do node --check "$f"; done
+      - name: Install a headless browser
+        run: |
+          cd "$RUNNER_TEMP" && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Load every page
+        env:
+          NODE_PATH: ${{ runner.temp }}/node_modules
+        run: |
+          python3 -m http.server 8765 --directory docs/vision >/dev/null 2>&1 &
+          sleep 1
+          node .github/scripts/storybook-smoke.js http://localhost:8765/
+
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: storybook-publish
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Store in gh-pages
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          .github/scripts/pages-store.sh update vision "storybook ($GITHUB_REF_NAME)" "$(git log -1 --format='%h %s')" docs/vision
+      - name: Ask main to deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages-deploy.yml" >/dev/null 2>&1; then
+            gh workflow run pages-deploy.yml --repo "$GITHUB_REPOSITORY" --ref "$FRONT_BRANCH"
+          else
+            echo "No pages-deploy.yml on $FRONT_BRANCH; Pages serves $STORE directly."
+          fi
