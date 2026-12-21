@@ -1,8 +1,9 @@
 //! The ground's stages on the CPU side: each frame places the lattice window over the view,
 //! then the GPU expands new lattice points and their look (`cs_expand`, `cs_look`), lights
 //! every dab after the shadow map (`cs_light_dab`), and draws the surface mesh into the
-//! G-buffer and the shadow map (`vs_lattice`, `vs_lattice_shadow`). The WGSL lives in
-//! ground_expand / ground_material / ground_light / ground_surface.wgsl.
+//! G-buffer and the shadow map (`vs_lattice`, `vs_lattice_shadow`). Points keep their look
+//! and light while nothing those read changes (`set_epochs`), so a still view and a pan redo
+//! little. The WGSL lives in ground_expand / ground_material / ground_light / ground_surface.wgsl.
 
 use wgpu::util::DeviceExt;
 
@@ -12,6 +13,10 @@ use super::gpu::*;
 const MESH_STEP: i32 = 4;
 /// Indices of one 8x8-quad tile.
 const TILE_INDICES: u32 = 384;
+
+/// Most memory the lattice store may take for a zoom octave's headroom (bytes). The store
+/// grows with the screen's width; past this only the window itself is held.
+const STORE_BUDGET: u64 = 256 << 20;
 
 pub(super) struct Ground {
     surface_pipeline: wgpu::RenderPipeline,
@@ -25,8 +30,10 @@ pub(super) struct Ground {
     tile_ib: wgpu::Buffer,
     /// The lattice point store (ground_expand.wgsl `LatPoint`, 64 bytes) and its side.
     store: Option<(wgpu::Buffer, i32)>,
-    /// Counts frames for `lat_stamp` (ground_expand.wgsl).
-    stamp: u32,
+    /// The look and light epochs (`lat_look_epoch`, ground_expand.wgsl) and what each was
+    /// made from.
+    epochs: [u32; 2],
+    epoch_keys: [Option<u64>; 2],
 }
 
 /// What the ground needs to know about the view.
@@ -175,7 +182,7 @@ impl Ground {
         });
         let lattice_buf = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("cdlod lattice"),
-            size: 48,
+            size: 64,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
@@ -205,13 +212,29 @@ impl Ground {
             uniform: lattice_buf,
             tile_ib: lattice_ib,
             store: None,
-            stamp: 0,
+            epochs: [0; 2],
+            epoch_keys: [None; 2],
         }
     }
 
     /// Forget every stored lattice point (a new world, or a reset).
     pub fn invalidate(&mut self) {
         self.store = None;
+        self.epochs = [0; 2];
+        self.epoch_keys = [None; 2];
+    }
+
+    /// Starts a new look or light epoch when what it reads (`look_key`, `light_key`: hashes
+    /// of those inputs) changed since the last frame. Call after `prepare`, before submitting.
+    pub fn set_epochs(&mut self, queue: &wgpu::Queue, look_key: u64, light_key: u64) {
+        for (i, key) in [look_key, light_key].into_iter().enumerate() {
+            if self.epoch_keys[i] != Some(key) {
+                self.epoch_keys[i] = Some(key);
+                self.epochs[i] += 1;
+            }
+        }
+        // (A point given a new look loses its light, so the light key need not cover the look.)
+        queue.write_buffer(&self.uniform, 48, bytemuck::cast_slice(&[self.epochs[0], self.epochs[1], 0, 0]));
     }
 
     /// Places the lattice over the view (spacing and growth as `dab_at`; tiles covering the
@@ -226,8 +249,11 @@ impl Ground {
         shadow_samp: &wgpu::Sampler,
         palette_view: &wgpu::TextureView,
     ) -> GroundFrame {
-        // Exact in an f32, never 0.
-        self.stamp = self.stamp % (1 << 23) + 1;
+        // Epochs are 16 bits in the store: well before they could wrap round to one a slot
+        // still holds, start the store again.
+        if self.epochs.iter().any(|&e| e >= 0xff00) {
+            self.invalidate();
+        }
         let f = v.art_px_m.max(0.25).log2();
         let k = f.ceil();
         let fine = (k - 1.0).exp2();
@@ -250,9 +276,10 @@ impl Ground {
         // new side moves every slot, so everything is synthesised again.
         let octave_top = v.half_width_m * k.exp2() / v.art_px_m.max(0.25);
         let need = (2.0 * reach(octave_top) / tile_m).ceil() as i32 * 8 + 12;
-        // Capped at what one binding may hold (a software adapter allows 128 MiB): the window
-        // still fits, and zooming then reuses the store as long as it does.
-        let max_n = ((device.limits().max_storage_buffer_binding_size as u64 / 64) as f64).sqrt() as i32;
+        // Capped at STORE_BUDGET and at what one binding may hold (a software adapter allows
+        // 128 MiB): the window still fits, and zooming then reuses the store as long as it does.
+        let budget = device.limits().max_storage_buffer_binding_size.min(STORE_BUDGET);
+        let max_n = ((budget / 64) as f64).sqrt() as i32;
         let want = (need + 16).min(max_n).max(side);
         if self.store.as_ref().is_none_or(|(_, sn)| *sn < want) {
             let n = want;
@@ -273,7 +300,7 @@ impl Ground {
             v.out[0] as f32,
             v.out[1] as f32,
             side as f32,
-            self.stamp as f32,
+            0.0,
         ]));
         queue.write_buffer(&self.uniform, 0, &bytes);
         let surface_bg = device.create_bind_group(&wgpu::BindGroupDescriptor {

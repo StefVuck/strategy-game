@@ -37,6 +37,15 @@ use config::{FloatingOrigin, ScaleConfig};
 use river_sdf::{RiverMouthKind, RiverSegment, extract_river_network};
 
 const NO_WATER: f32 = -1.0e5;
+
+fn hash_bytes(parts: &[&[u8]]) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    for p in parts {
+        p.hash(&mut h);
+    }
+    h.finish()
+}
 /// Steps per octave of the area round the view (`tile_rect` span) as the zoom changes.
 const SPAN_STEPS_PER_OCTAVE: f32 = 8.0;
 const TILE_RES: u32 = 1024;
@@ -164,6 +173,8 @@ pub struct CdlodRenderer {
     synth_buf: wgpu::Buffer,
     cached_tile_rect: [f32; 4],
     cached_shadow_key: [f32; 6],
+    /// Times the shadow map was drawn (the ground's light reads it).
+    shadow_draws: u64,
     macro_view: Option<wgpu::TextureView>,
     /// Bedrock per cell for the tile's fine relief (`rock_texture`).
     rock_view: Option<wgpu::TextureView>,
@@ -357,6 +368,7 @@ impl CdlodRenderer {
             synth_buf,
             cached_tile_rect: [f32::NAN; 4],
             cached_shadow_key: [f32::NAN; 6],
+            shadow_draws: 0,
             macro_view: None,
             rock_view: None,
             palette_view: None,
@@ -1055,7 +1067,25 @@ impl CdlodRenderer {
             self.ground.draw_shadow(&mut spass, &gf);
             self.forest.draw(&mut spass, &forest_bg, &house_buf, house_count, half_width_m, true);
             self.cached_shadow_key = shadow_key;
+            self.shadow_draws += 1;
         }
+
+        // What the ground's look reads besides the stored fields, and what its light reads
+        // (everything in the frame but the clock, and the shadow map): unchanged, the dabs
+        // keep their look and light from earlier frames (ground.rs `set_epochs`).
+        let look_key = hash_bytes(&[
+            bytemuck::bytes_of(&frame.origin),
+            bytemuck::bytes_of(&frame.tile_rect),
+            bytemuck::bytes_of(&frame.eye),
+            bytemuck::bytes_of(&frame.world),
+            bytemuck::bytes_of(&frame.cam_right),
+            bytemuck::bytes_of(&frame.hearth),
+            bytemuck::bytes_of(&deco),
+        ]);
+        let mut still = frame;
+        still.focus[3] = 0.0;
+        let light_key = hash_bytes(&[bytemuck::bytes_of(&still), &self.shadow_draws.to_le_bytes()]);
+        self.ground.set_epochs(queue, look_key, light_key);
 
         // Ground stage 3: light each dab (after the shadow map).
         self.ground.light(&mut encoder, &scene_bg, &gf, self.prof_c(6));

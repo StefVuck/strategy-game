@@ -14,7 +14,8 @@
 struct Lattice {
     a: vec4<i32>, // window's first lattice index x, z; mesh tiles per row; store side n
     b: vec4<f32>, // fine spacing (m), k, grow (0..1), mesh step m (lattice points)
-    s: vec4<f32>, // target size (px); window side (lattice points, at most n); frame stamp
+    s: vec4<f32>, // target size (px); window side (lattice points, at most n); unused
+    e: vec4<u32>, // look epoch, light epoch (see `lat_look_epoch`)
 }
 @group(1) @binding(0) var<uniform> lat: Lattice;
 
@@ -23,7 +24,8 @@ struct LatPoint {
     f1: vec4<f32>,  // river flow xz, bank feature, whitewater/plume
     key: vec4<i32>, // lattice index xz, spacing and detail band (f32 bits; 0: never written)
     // rgba8 each: x the dab's material (G-buffer albedo), y its normal + surface class,
-    // z its lit colour (a: light level / 8); w the frame stamp of the look (`lat_stamp`).
+    // z its lit colour (a: light level / 8); w the look epoch (low 16 bits) and light epoch
+    // (high 16 bits) they were made in.
     pk: vec4<u32>,
 }
 @group(1) @binding(1) var<storage, read> lat_pts: array<LatPoint>;
@@ -41,11 +43,32 @@ fn lat_window() -> i32 {
     return i32(lat.s.z);
 }
 
-// This frame's stamp (never 0). A point's look (pk.x, pk.y) belongs to this frame only when
-// its pk.w holds the stamp: a point off screen or not yet grown in keeps whatever an earlier
-// frame left, which must not be read, or the picture would depend on where the camera has been.
-fn lat_stamp() -> u32 {
-    return u32(lat.s.w);
+// A look or a light is kept until something it reads changes: each such change starts a new
+// epoch (ground.rs), and a point keeps the epochs its look and light were made in. Neither is
+// ever 0, so a point just synthesised (pk 0) has neither.
+fn lat_look_epoch() -> u32 {
+    return lat.e.x;
+}
+fn lat_light_epoch() -> u32 {
+    return lat.e.y;
+}
+
+// Whether a point's dab can show this frame: grown in and on screen. Only these are looked
+// at and lit, and only these are read as neighbours, so what a frame shows never depends on
+// which points earlier frames happened to look at.
+fn lat_shows(c: vec2<i32>, f0: vec4<f32>) -> bool {
+    if lat_weight(c) <= 0.01 {
+        return false;
+    }
+    let xz = clamp(vec2<f32>(c) * lat.b.x, vec2<f32>(0.0), u.world.yz);
+    let clip = u.view_proj * vec4<f32>(xz.x - u.origin.x, surface_y(f0), xz.y - u.origin.z, 1.0);
+    return all(abs(clip.xy) <= vec2<f32>(1.05));
+}
+
+// Water moves with time (`ground_from`), so its look and light are made again every frame.
+fn lat_moves(f0: vec4<f32>) -> bool {
+    let wet = select(-0.6, f0.y - f0.x, f0.y > NO_WATER * 0.5);
+    return wet > 0.0 || (f0.z < 0.0 && f0.x > u.world.w + 0.5);
 }
 
 // The key a lattice point holds once synthesised for this view.

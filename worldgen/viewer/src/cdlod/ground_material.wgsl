@@ -144,7 +144,8 @@ fn ground_from(xz: vec2<f32>, f0: vec4<f32>, f1: vec4<f32>, f2: vec4<f32>, f3: v
     return out;
 }
 
-// Each lattice point that can show this frame (on screen, grown in) decides its look once.
+// Each lattice point that can show this frame (on screen, grown in) decides its look, unless
+// it already holds one from this look epoch.
 @compute @workgroup_size(8, 8)
 fn cs_look(@builtin(global_invocation_id) gid: vec3<u32>) {
     let side = lat_window();
@@ -153,18 +154,18 @@ fn cs_look(@builtin(global_invocation_id) gid: vec3<u32>) {
     }
     let c = lat.a.xy + vec2<i32>(gid.xy);
     let idx = lat_slot(c);
-    if lat_weight(c) <= 0.01 {
+    let f0 = lat_out[idx].f0;
+    if !lat_shows(c, f0) {
+        return;
+    }
+    if (lat_out[idx].pk.w & 0xffffu) == lat_look_epoch() && !lat_moves(f0) {
         return;
     }
     let xz = clamp(vec2<f32>(c) * lat.b.x, vec2<f32>(0.0), u.world.yz);
-    let f0 = lat_out[idx].f0;
-    let clip = u.view_proj * vec4<f32>(xz.x - u.origin.x, surface_y(f0), xz.y - u.origin.z, 1.0);
-    if any(abs(clip.xy) > vec2<f32>(1.05)) {
-        return;
-    }
     let f = fields_lat(c, xz);
     let g = ground_from(xz, f[0], f[1], f[2], f[3]);
     lat_out[idx].pk.x = pack4x8unorm(g.albedo);
     lat_out[idx].pk.y = pack4x8unorm(g.normal);
-    lat_out[idx].pk.w = lat_stamp();
+    // A new look has no light yet.
+    lat_out[idx].pk.w = lat_look_epoch();
 }

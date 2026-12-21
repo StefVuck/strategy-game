@@ -25,8 +25,8 @@ fn lt_shade(id: u32, idx: i32) -> vec3<f32> {
 }
 
 // The stored dab nearest a world point: its surface height and normal + class. A point not
-// synthesised for this view (outside the window) reads as `me`, the dab being lit; one not
-// looked at this frame has no class or normal. Either way the answer does not depend on
+// synthesised for this view (outside the window) reads as `me`, the dab being lit; one that
+// does not show this frame has no class or normal. Either way the answer does not depend on
 // what earlier frames left in the store.
 fn lt_at(xz: vec2<f32>, me: LatPoint) -> LatPoint {
     let c = vec2<i32>(round(xz / lat.b.x));
@@ -34,10 +34,16 @@ fn lt_at(xz: vec2<f32>, me: LatPoint) -> LatPoint {
     if any(p.key != lat_key(c)) {
         p = me;
     }
-    if p.pk.w != lat_stamp() {
+    if (p.pk.w & 0xffffu) != lat_look_epoch() || !lat_shows(c, p.f0) {
         p.pk = vec4<u32>(0u);
     }
     return p;
+}
+
+// A dab's light is made again when its look is new, in a new light epoch, or when it moves.
+fn lt_store(idx: u32, col: vec3<f32>, level: f32) {
+    lat_out[idx].pk.z = pack4x8unorm(vec4<f32>(col, clamp(level / 8.0, 0.0, 1.0)));
+    lat_out[idx].pk.w = (lat_out[idx].pk.w & 0xffffu) | (lat_light_epoch() << 16u);
 }
 
 const CANOPY_TOP_M: f32 = 12.0;
@@ -50,17 +56,16 @@ fn cs_light_dab(@builtin(global_invocation_id) gid: vec3<u32>) {
     }
     let c = lat.a.xy + vec2<i32>(gid.xy);
     let idx = lat_slot(c);
-    if lat_weight(c) <= 0.01 {
+    let pt = lat_out[idx];
+    if !lat_shows(c, pt.f0) {
         return;
     }
-    let pt = lat_out[idx];
+    if (pt.pk.w >> 16u) == lat_light_epoch() && !lat_moves(pt.f0) {
+        return;
+    }
     let xz = clamp(vec2<f32>(c) * lat.b.x, vec2<f32>(0.0), u.world.yz);
     let y0 = surface_y(pt.f0);
     let pos = vec3<f32>(xz.x - u.origin.x, y0, xz.y - u.origin.z);
-    let clip = u.view_proj * vec4<f32>(pos, 1.0);
-    if any(abs(clip.xy) > vec2<f32>(1.05)) {
-        return;
-    }
     let g = unpack4x8unorm(pt.pk.x);
     let nk = unpack4x8unorm(pt.pk.y);
     let id = u32(round(g.r * 255.0));
@@ -69,7 +74,7 @@ fn cs_light_dab(@builtin(global_invocation_id) gid: vec3<u32>) {
     var col = vec3<f32>(1.0, 0.0, 1.0);
     var level = 3.0;
     if id == 0u {
-        lat_out[idx].pk.z = pack4x8unorm(vec4<f32>(col, level / 8.0));
+        lt_store(idx, col, level);
         return;
     }
     let art = max(u.eye.w, 0.25);
@@ -146,5 +151,5 @@ fn cs_light_dab(@builtin(global_invocation_id) gid: vec3<u32>) {
         level = light_level(li);
         col = lt_shade(id, i32(floor(level + 0.5)));
     }
-    lat_out[idx].pk.z = pack4x8unorm(vec4<f32>(col, clamp(level / 8.0, 0.0, 1.0)));
+    lt_store(idx, col, level);
 }
