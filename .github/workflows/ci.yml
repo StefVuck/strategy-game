@@ -22,3 +22,21 @@ jobs:
       - run: cargo clippy --workspace --all-targets
       - run: cargo clippy --workspace --target wasm32-unknown-unknown --exclude native --exclude transport-native --exclude signaling
       - run: cargo test --workspace
+
+  # The viewer is its own workspace (worldgen/viewer), so the job above never sees it.
+  viewer:
+    runs-on: ubuntu-latest
+    env:
+      # Not yet warning-free; the tests are what this job is for.
+      RUSTFLAGS: ""
+      # Rendering invariants (src/cdlod/gpu_tests.rs) must run, on Mesa's software Vulkan.
+      VIEWER_REQUIRE_GPU: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: worldgen/viewer
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
+      # Shader validation, the format round trip and the rendering invariants.
+      - run: cargo test --release --manifest-path worldgen/viewer/Cargo.toml

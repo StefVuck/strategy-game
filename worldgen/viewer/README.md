@@ -37,11 +37,20 @@ Natively (same code, Vulkan/Metal/DirectX):
 cargo run --release --manifest-path worldgen/viewer/Cargo.toml -- continents 42
 ```
 
-Tests (shader validation, and reading a generated world through the format):
+Tests (shader validation, reading a generated world through the format, and rendering
+invariants):
 
 ```bash
 cargo test --release --manifest-path worldgen/viewer/Cargo.toml
 ```
+
+The rendering invariants (`src/cdlod/gpu_tests.rs`) need a Vulkan adapter; a software one
+will do (`apt-get install mesa-vulkan-drivers`). Without one they pass unchecked, unless
+`VIEWER_REQUIRE_GPU` is set, as it is in CI. They compare a view with itself after the camera
+has been elsewhere, so they hold through art changes.
+
+What a still frame, a pan, a turn and a zoom each cost:
+[`tools/frame_times`](tools/frame_times/README.md).
 
 ## How it works
 

@@ -18,6 +18,8 @@ mod gpu;
 mod forest;
 mod ground;
 mod tools;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod gpu_tests;
 
 use gpu::*;
 #[allow(unused_imports)]
