@@ -471,6 +471,41 @@ const foreign = cities.find(c => c.realm === 1);
 if (foreign) rails.push({ pts: findPath(railCost, SALT, foreign.at, railReuse), r0: 0.7, r1: 1 });
 const trains = rails.map((r, i) => ({ r, s: (i * 0.31) % 1, dir: 1 }));
 
+const dV = c => Math.hypot(c.at[0] - V[0], c.at[1] - V[1]);
+const nearForeign = cities.filter(c => c.realm > 0).sort((a, b) => dV(a) - dV(b))[0];
+const tradeRoute = findPath(roadCost, nearForeign.at, V);
+const TRADER = { name: 'Osric', from: nearForeign.name, color: REALMS[nearForeign.realm].color };
+S.trader = [villager('#2f3f7a', 0, 'pack'), villager('#2f3f7a', 1, 'pack')];
+function traderAt(now) {
+  const n = tradeRoute.length, walk = Math.min(70, n - 8);
+  const u = (now / 1000 % 36) / 36, k = Math.min(1, u / 0.7);
+  const p = tradeRoute[Math.round(n - 7 - walk * (1 - k))];
+  return { x: p[0], y: p[1], moving: u < 0.7, a: smooth(0, 0.04, u) * (1 - smooth(0.95, 1, u)) };
+}
+
+const prov = document.createElement('canvas');
+prov.width = prov.height = GW;
+{
+  const pid = new Int16Array(GW * GW).fill(-1);
+  for (let i = 0; i < GW * GW; i++) {
+    if (owner[i] < 0) continue;
+    const x = (i % GW) * G, y = ((i / GW) | 0) * G;
+    let bi = -1, bd = 1e9;
+    cities.forEach((c, j) => { if (c.realm !== owner[i]) return; const d = Math.hypot(c.at[0] - x, c.at[1] - y); if (d < bd) { bd = d; bi = j; } });
+    pid[i] = bi;
+  }
+  const g = prov.getContext('2d'), img = g.createImageData(GW, GW);
+  for (let i = 0; i < GW * GW; i++) {
+    const x = i % GW, y = (i / GW) | 0;
+    if (pid[i] < 0 || x >= GW - 1 || y >= GW - 1) continue;
+    const r = pid[i + 1], d = pid[i + GW];
+    if ((r >= 0 && r !== pid[i] && owner[i + 1] === owner[i]) || (d >= 0 && d !== pid[i] && owner[i + GW] === owner[i])) {
+      img.data[i * 4] = 40; img.data[i * 4 + 1] = 30; img.data[i * 4 + 2] = 30; img.data[i * 4 + 3] = 200;
+    }
+  }
+  g.putImageData(img, 0, 0);
+}
+
 // ---------- Camera and scroll ----------
 const anchors = {
   V: () => V, WORLD: () => [W * 0.5, W * 0.5],
@@ -478,8 +513,10 @@ const anchors = {
   MANOR: () => { const xs = [V[0], WHEAT[0], GREY[0], SALT[0]], ys = [V[1], WHEAT[1], GREY[1], SALT[1]]; return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; },
   ASHFORD_WHEAT: () => [(V[0] + WHEAT[0]) / 2, (V[1] + WHEAT[1]) / 2],
   REALM: () => [REALMS[0].cx, REALMS[0].cy],
+  TRADER: () => tradeRoute[Math.max(0, tradeRoute.length - 40)],
+  ROUTE: () => [(nearForeign.at[0] + V[0]) / 2, (nearForeign.at[1] + V[1]) / 2],
 };
-const KEYS = ['craft', 'families', 'blaze', 'labour', 'card', 'orders', 'build', 'night', 'atlas', 'L', 'p', 'st', 'labels', 'ring', 'winter', 'vgrow', 'grow', 'carts', 'realm', 'rail', 'dim', 'needs'];
+const KEYS = ['craft', 'families', 'blaze', 'labour', 'card', 'orders', 'build', 'night', 'atlas', 'L', 'p', 'st', 'labels', 'ring', 'winter', 'vgrow', 'grow', 'carts', 'realm', 'rail', 'dim', 'needs', 'trader', 'route', 'parcels'];
 const steps = [...document.querySelectorAll('[data-cam]')].map(el => {
   const c = JSON.parse(el.dataset.cam);
   const k = { el, at: anchors[c.at || 'V'], dx: c.dx || 0, dy: c.dy || 0 };
@@ -519,7 +556,8 @@ let cardT = 0, labourKey = '';
 const hud = {
   card: document.getElementById('card'),
   labour: document.getElementById('labour'),
-  stage: [...document.querySelectorAll('.ribbon li')],
+  cursor: document.querySelector('.gauge .cursor'),
+  span: document.querySelector('.gauge .span'),
   panel: document.getElementById('panel'),
   eye: document.getElementById('eye'),
 };
@@ -570,6 +608,13 @@ function frame(now) {
     b.globalAlpha = cam.realm * (1 + cam.atlas * 0.6) > 1 ? 1 : cam.realm * (1 + cam.atlas * 0.6);
     b.imageSmoothingEnabled = false;
     b.drawImage(terr, 0, 0, W, W);
+    b.globalAlpha = 1;
+  }
+  const rA = cam.parcels * (1 - smooth(0.6, 0.9, cam.L));
+  if (rA > 0.01) {
+    b.globalAlpha = rA;
+    b.imageSmoothingEnabled = false;
+    b.drawImage(prov, 0, 0, W, W);
     b.globalAlpha = 1;
   }
   b.setTransform(1, 0, 0, 1, 0, 0);
@@ -644,6 +689,11 @@ function frame(now) {
         const [x, y] = P(q[0], q[1] + (k % 2) * 0.8);
         draws.push([y, S.villager[(k + 4) % 7][5][Math.floor(now / 170 + k) % 2], x, y, dA * cam.families * smooth(0.97, 0.9, t)]);
       }
+    }
+    {
+      const tr = traderAt(now);
+      const [x, y] = P(tr.x, tr.y);
+      draws.push([y + 0.1, S.trader[tr.moving ? Math.floor(now / 170) % 2 : 0], x, y, dA * tr.a]);
     }
     if (cam.card > 0.02) { const v = villagers[0]; const [x, y] = P(v.x, v.y); draws.push([y - 0.2, S.ring, x, y, cam.card * dA]); }
     for (const v of villagers) {
@@ -818,6 +868,80 @@ function frame(now) {
   }
 
   vctx.textAlign = 'center';
+  if (cam.route > 0.01) {
+    const n = Math.floor(tradeRoute.length * Math.min(1, cam.route * 1.2));
+    const col = `rgba(${TRADER.color.join(',')},`;
+    vctx.globalAlpha = cam.route;
+    vctx.lineJoin = 'round';
+    vctx.beginPath();
+    for (let i = 0; i < n; i += 2) { const [x, y] = Q(tradeRoute[i][0], tradeRoute[i][1]); i ? vctx.lineTo(x, y) : vctx.moveTo(x, y); }
+    vctx.strokeStyle = 'rgba(20,18,26,0.6)'; vctx.lineWidth = 4; vctx.stroke();
+    vctx.strokeStyle = col + '1)'; vctx.lineWidth = 2; vctx.setLineDash([2, 5]); vctx.stroke(); vctx.setLineDash([]);
+    const s = (now / 30000) % 2, u = s > 1 ? 2 - s : s;
+    const q = tradeRoute[Math.floor(u * (n - 1))];
+    if (q) {
+      const [x, y] = Q(q[0], q[1]);
+      vctx.fillStyle = '#f6ecd2'; vctx.beginPath(); vctx.arc(x, y, 6, 0, Math.PI * 2); vctx.fill();
+      vctx.fillStyle = col + '1)'; vctx.beginPath(); vctx.arc(x, y, 4, 0, Math.PI * 2); vctx.fill();
+    }
+    const m = tradeRoute[Math.floor(n * 0.5)];
+    if (m && cam.L < 2.5) { const [x, y] = Q(m[0], m[1]); pill(x, y - 18, `${TRADER.name}’s road from ${TRADER.from}`); }
+    vctx.globalAlpha = 1;
+  }
+  if (cam.trader > 0.01 && dA > 0.5) {
+    const tr = traderAt(now);
+    const [x, y] = Q(tr.x, tr.y);
+    vctx.globalAlpha = cam.trader * tr.a * dA;
+    pill(x, y - 11 * pix - 14, `${TRADER.name}, a trader from ${TRADER.from}`);
+    vctx.globalAlpha = 1;
+  }
+  if (cam.parcels > 0.01) {
+    const hA = cam.parcels * smooth(2, 3, cam.L);
+    const mA = cam.parcels * smooth(0.6, 0.85, cam.L) * (1 - smooth(1.8, 2.6, cam.L));
+    vctx.lineWidth = 1.5;
+    const outline = (pts, text, col, a) => {
+      vctx.globalAlpha = a;
+      vctx.beginPath();
+      pts.forEach(([wx, wy], i) => { const [x, y] = Q(wx, wy); i ? vctx.lineTo(x, y) : vctx.moveTo(x, y); });
+      vctx.closePath();
+      vctx.fillStyle = col.replace('1)', '0.12)'); vctx.fill();
+      vctx.strokeStyle = col; vctx.setLineDash([6, 4]); vctx.stroke(); vctx.setLineDash([]);
+      if (text) { const [x, y] = Q(...pts.reduce((m, p) => [m[0] + p[0] / pts.length, m[1] + p[1] / pts.length], [0, 0])); pill(x, y, text); }
+    };
+    const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const ring = (cx, cy, r, ry = r) => Array.from({ length: 28 }, (_, k) => [cx + Math.cos(k / 28 * Math.PI * 2) * r, cy + Math.sin(k / 28 * Math.PI * 2) * ry]);
+    if (hA > 0.02) {
+      const siteDone = cam.vgrow >= SITE.v || cam.grow > 0 || cam.build >= 0.98;
+      huts.forEach((h, i) => {
+        if (h.v > cam.vgrow && cam.grow <= 0 && !(h.site && siteDone)) return;
+        const gd = gardens.find(g => Math.abs(g.y - h.y - 1.5) < 0.1 && Math.abs(g.x - h.x) < 8);
+        const x0 = Math.min(h.x, gd ? gd.x : h.x) - 5, x1 = Math.max(h.x, gd ? gd.x : h.x) + 5;
+        outline(rect(x0 + 1, h.y - 6, x1 - 1, h.y + 3), i === 0 ? 'Household plot' : '', 'rgba(246,228,160,1)', hA);
+      });
+      outline(ring(V[0], V[1] + 3, 9, 6), 'Common', 'rgba(240,170,120,1)', hA);
+      outline(rect(PEN[0] - 7, PEN[1] - 4.5, PEN[0] + 7, PEN[1] + 4.5), 'Pasture', 'rgba(170,220,150,1)', hA);
+      outline(ring(FELL[0], FELL[1], 10, 8), 'Felling', 'rgba(150,200,240,1)', hA);
+      outline(ring(OUTCROP[0], OUTCROP[1], 7, 5), 'Quarry', 'rgba(200,200,210,1)', hA);
+    }
+    if (mA > 0.02) {
+      for (const st of settlements) {
+        if (cam.grow < st.g + 0.02) continue;
+        const t = Math.min(1, (cam.grow - st.g) / 0.45);
+        const r = (8 + 44 * t) * (st.name === 'Ashford' ? 1.3 : st.name === 'Greyhollow' ? 0.6 : 1);
+        const pts = Array.from({ length: 40 }, (_, k) => { const a = k / 40 * Math.PI * 2, rr = r * (0.7 + 0.55 * vnoise(Math.cos(a) * 2 + st.at[0], Math.sin(a) * 2, 333)); return [st.at[0] + Math.cos(a) * rr, st.at[1] + Math.sin(a) * rr]; });
+        outline(pts, '', 'rgba(246,228,160,1)', mA);
+      }
+      for (const f of fields) {
+        if (f.g > cam.grow) continue;
+        const ca = Math.cos(f.a), sa = Math.sin(f.a);
+        outline([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [f.x + u * f.w / 2 * ca - v * f.h / 2 * sa, f.y + u * f.w / 2 * sa + v * f.h / 2 * ca]), '', 'rgba(240,210,120,1)', mA * 0.8);
+      }
+      outline(ring(FELL[0], FELL[1], 30, 24), 'Ashford woodland', 'rgba(150,200,240,1)', mA);
+      vctx.globalAlpha = mA;
+      if (cam.grow > 0.4) { const fl = fields.find(f => f.g <= cam.grow); if (fl) { const [x, y] = Q(fl.x, fl.y); pill(x, y, 'Field'); } }
+    }
+    vctx.globalAlpha = 1;
+  }
   if (cam.ring > 0.01) {
     const [x, y] = Q(V[0], V[1]);
     const r = 46 * L * pix;
@@ -974,27 +1098,31 @@ function label(x, y, title, sub) {
   vctx.fillText(sub, x, y + 14);
 }
 
+const gaugeAt = L => Math.min(1, Math.max(0, (Math.log(12) - Math.log(L)) / (Math.log(12) - Math.log(0.42))));
+document.querySelectorAll('.gauge .mk').forEach(m => { m.style.left = (gaugeAt(+m.dataset.l) * 100) + '%'; });
 const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
 let lastHud = '';
 function updateHud(cam) {
   const st = Math.round(cam.st);
-  hud.stage.forEach((li, i) => li.classList.toggle('on', i === st));
+  hud.cursor.style.left = (gaugeAt(cam.L) * 100).toFixed(2) + '%';
+  const span = cam.L >= 6 ? 'a yard and a fire' : cam.L >= 2.6 ? 'a village' : cam.L >= 1.2 ? 'a parish' : cam.L >= 0.7 ? 'a shire' : 'a kingdom';
+  if (hud.span.textContent !== span) hud.span.textContent = span;
   let html;
   if (st === 0) {
     const season = (cam.winter > 0.5 ? 'Winter' : SEASONS[2]) + (cam.night > 0.5 ? ', night' : '');
     const people = 7 + Math.round(cam.families * 3) + Math.floor(cam.vgrow * 12);
     html = `<b>${season}</b><span>People <i>${people}</i></span><span>Wood <i>${stock.wood}</i></span><span>Food <i>${stock.food}</i></span><span>Stone <i>${stock.stone}</i></span><span>Water <i>${stock.water}</i></span>`;
-    hud.eye.textContent = 'The villager’s eye';
+    hud.eye.textContent = 'Ashford, up close';
   } else if (st === 1) {
     const n = settlements.filter(s => cam.grow >= s.g + 0.02).length;
     const pop = settlements.reduce((a, s) => a + (cam.grow >= s.g ? Math.round(lerp(s.pop0 || 12, s.pop1, Math.min(1, (cam.grow - s.g) / (1 - s.g)))) : 0), 0);
     const r = roads.filter(r => cam.grow >= r.g1).length;
     html = `<b>The Manor</b><span>Settlements <i>${n}</i></span><span>Households <i>${Math.round(pop / 5)}</i></span><span>Roads <i>${r}</i></span>`;
-    hud.eye.textContent = 'The steward’s view';
+    hud.eye.textContent = 'Ashford and its villages';
   } else {
     const km = Math.round(rails.reduce((a, r) => a + r.pts.length * Math.min(1, Math.max(0, (cam.rail - r.r0) / (r.r1 - r.r0))), 0) * 0.25);
     html = `<b>The Realm</b><span>Cities <i>${cities.filter(c => c.realm === 0).length}</i></span><span>Rivals <i>${REALMS.length - 1}</i></span><span>Railway <i>${km} km</i></span>`;
-    hud.eye.textContent = 'The sovereign’s map';
+    hud.eye.textContent = REALMS[0].name;
   }
   if (html !== lastHud) { hud.panel.innerHTML = html; lastHud = html; }
 }

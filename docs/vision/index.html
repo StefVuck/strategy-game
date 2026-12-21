@@ -14,12 +14,9 @@
 <canvas id="view"></canvas>
 <div id="loading">Growing a world&hellip;</div>
 
-<header class="ribbon">
-  <ol>
-    <li><span>I</span>Hearth</li>
-    <li><span>II</span>Manor</li>
-    <li><span>III</span>Realm</li>
-  </ol>
+<header class="gauge" aria-hidden="true">
+  <div class="track"><b class="mk" data-l="7">Hearth</b><b class="mk" data-l="1.1">Manor</b><b class="mk" data-l="0.46">Realm</b><i class="cursor"></i></div>
+  <div class="span"></div>
 </header>
 
 <div id="card">
@@ -50,7 +47,7 @@
   <div class="title">
     <p class="kicker">A proposal for the direction of the game</p>
     <h1>Hearth, Manor, Realm</h1>
-    <p class="sub">One world, played at three distances. The camera climbs as your people do.</p>
+    <p class="sub">One world, one camera, one continuous game. You stand further back as your people need you less.</p>
     <p class="scroll">Scroll to begin</p>
   </div>
 </section>
@@ -59,20 +56,20 @@
   <div class="page">
     <h2>Prologue</h2>
     <p class="drop">Every empire on this map started at a fire. The idea of this book is that the game should let you live through that whole climb in one sitting: from a handful of named people trying to get through their first winter, to a sovereign drawing railways across a continent.</p>
-    <p>The world below is generated once and never changes scale. What changes is how far away from it you stand, and so what you are able to care about.</p>
+    <p>The world below is generated once and never changes. What changes is how far away from it you stand, and so what you are able to care about. There are no modes to switch between: the gauge at the top of the page is a zoom, not a chapter.</p>
   </div>
 </section>
 
 <section class="step" data-cam='{"at":"WORLD","L":0.42,"p":90,"st":2}'>
   <div class="page">
-    <h3>Three stages, three points of view</h3>
-    <p>The game is played in three stages, each borrowing from a genre that already does it well.</p>
+    <h3>Three distances, one world</h3>
+    <p>There are three familiar distances to stand at, each borrowing from a genre that already does it well. They are landmarks on one zoom, not stages with walls between them.</p>
     <ol class="stages">
-      <li><b>The Hearth.</b> A colony sim in the spirit of Stonehearth. A few villagers, their needs, and whatever can be gathered within a walk.</li>
-      <li><b>The Manor.</b> A settlement builder in the spirit of Manor Lords. Households and plots rather than people; new villages and the roads between them.</li>
-      <li><b>The Realm.</b> A grand strategy map in the spirit of Civilization. Cities, borders, rivals and the routes that hold an empire together.</li>
+      <li><b>Hearth.</b> Close enough to see names. A colony sim in the spirit of Stonehearth and Banished: a few villagers, their needs, and whatever can be gathered within a walk.</li>
+      <li><b>Manor.</b> Far enough to see villages. Plots, households, new settlements and the roads between them, in the spirit of Manor Lords.</li>
+      <li><b>Realm.</b> Far enough to see borders. Cities, rivals and the routes that hold an empire together, in the spirit of Civilization.</li>
     </ol>
-    <p>Moving from one stage to the next is not a menu change. The camera physically rises and tilts, and the level of detail you are given falls away with it.</p>
+    <p>Nothing in the world switches on or off as you move between them. A trader can walk into your village on the first morning; a rival realm exists before you can see its border. What grows with you is how much you can usefully ask for at once.</p>
   </div>
 </section>
 
@@ -89,6 +86,14 @@
     <h3>Everyone has a name</h3>
     <p class="drop">The game opens close to the ground, in a low three-quarter view where the villagers are the biggest things on screen. There are only a few of them, and each one matters: Edda and Osric fell trees, Wynn forages, Hild carries water up from the river, Bran builds, Cuthbert breaks stone, and old Aelf keeps the fire.</p>
     <p>The Hearth takes its cues from colony builders such as Banished and Stonehearth: a handful of people, a hard landscape, and the slow work of turning one into a home for the other.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"TRADER","dx":-6,"L":6,"p":38,"st":0,"trader":1}'>
+  <div class="page">
+    <h3>Strangers on the road</h3>
+    <p class="drop">The neighbours are not unlocked later. On the first morning a pedlar walks in along the valley path with a pack of salt and needles, because the town he comes from is real and already exists, a few days&rsquo; walk away.</p>
+    <p>You can trade with him, feed him, ask him for news, or turn him away. Whatever you do is remembered by the people who sent him. Much later you will see that same path from far above as a road between two realms.</p>
   </div>
 </section>
 
@@ -218,9 +223,9 @@
 
 <section class="step" data-cam='{"at":"V","dx":2,"dy":2,"L":4,"p":42,"st":0,"vgrow":1,"build":1,"craft":1,"families":1}'>
   <div class="page">
-    <h3>The threshold</h3>
-    <p>Moving up is not a button. When the village meets the threshold (roughly: a granary, a dozen or more people, a pen of animals, and a winter survived) the steward arrives and the camera lifts on its own.</p>
-    <p>You can always drop back down to look at any village, at any point in the game, and watch your people at work. Nothing there needs you any more; that is what it means to have grown.</p>
+    <h3>Growing out of the Hearth</h3>
+    <p>There is no threshold that flips the game into a new mode. As the village grows, the things worth your attention get bigger: a dozen people with a granary and a pen do not need you to pick who chops wood. When that happens a steward offers to take the day-to-day off your hands, and the camera is free to drift back.</p>
+    <p>You can turn the steward down and keep playing with names, or come back down later and take the reins again. Nothing down here needs you any more, but nothing stops you either.</p>
   </div>
 </section>
 
@@ -228,7 +233,7 @@
   <div class="title">
     <p class="kicker">Chapter II</p>
     <h2>The Manor</h2>
-    <p class="sub">The camera rises. People become households.</p>
+    <p class="sub">Further back. People become households; land becomes parcels.</p>
   </div>
 </section>
 
@@ -236,7 +241,7 @@
   <div class="page">
     <h3>Plots, not people</h3>
     <p class="drop">From this height the villagers are too small to follow, and you are no longer asked to. The unit of play becomes the household and its plot: a cottage, a strip of field, a trade. You zone land, assign fields to crops, and set what the village should be working on this season.</p>
-    <p>Individual needs are still simulated underneath, but they surface as averages and warnings: <em>Ashford is short of firewood</em>, rather than <em>Hild is cold</em>. Click into any village and the camera drops back to the Hearth view to let you watch.</p>
+    <p>Individual needs are still simulated underneath, but they surface as averages and warnings: <em>Ashford is short of firewood</em>, rather than <em>Hild is cold</em>. Scroll into any village and the same people are there, doing the same things.</p>
   </div>
 </section>
 
@@ -258,25 +263,25 @@
 
 <section class="step" data-cam='{"at":"MANOR","L":0.8,"p":64,"st":1,"grow":1,"carts":1}'>
   <div class="page">
-    <h3>The charter</h3>
-    <p>The second threshold is political rather than physical. Once several settlements are linked and the manor can raise and supply a small force, it can claim a charter, and with it a place among the realms of the world.</p>
-    <p>The camera lifts once more, all the way up, until the land lies flat beneath you like a map on a table.</p>
+    <h3>Neighbours become rivals</h3>
+    <p>The people you have been trading with since the first morning were growing too. Somewhere around here their roads start to meet yours, and a disagreement about a ford or a forest is no longer between two villages but between two lords.</p>
+    <p>Pull back far enough and the land lies flat beneath you like a map on a table.</p>
   </div>
 </section>
 
-<section class="step chapter" data-cam='{"at":"WORLD","L":0.45,"p":90,"st":2,"dim":0.25,"grow":1,"realm":1}'>
+<section class="step chapter" data-cam='{"at":"WORLD","L":0.45,"p":90,"st":2,"dim":0.25,"grow":1,"realm":1,"route":1}'>
   <div class="title">
     <p class="kicker">Chapter III</p>
     <h2>The Realm</h2>
-    <p class="sub">The sovereign&rsquo;s map. Cities, borders, rivals.</p>
+    <p class="sub">As far back as it goes. Cities, borders, rivals.</p>
   </div>
 </section>
 
-<section class="step" data-cam='{"at":"WORLD","L":0.5,"p":90,"st":2,"grow":1,"realm":1,"atlas":1}'>
+<section class="step" data-cam='{"at":"ROUTE","L":0.62,"p":90,"st":2,"grow":1,"realm":1,"atlas":1,"route":1}'>
   <div class="page">
-    <h3>Provinces, not plots</h3>
-    <p class="drop">Seen from straight above, your four villages have become one province among many. Other realms grew from other fires while you were busy, and now they have borders, claims and ambitions of their own.</p>
-    <p>Here the game plays like grand strategy. Cities are run by governors following your priorities; you decide where to expand, whom to trade with, and what to fight over. You can still drop down into any settlement, but you should never need to.</p>
+    <h3>The same road, from above</h3>
+    <p class="drop">The dotted line is Osric&rsquo;s path, the one he walked into Ashford on the first morning. It was always there; now it is a trade route between two realms, and it can be taxed, guarded or cut.</p>
+    <p>The parchment look is not a different game either. It is a second renderer drawing the same cities, borders and roads in another style. Someone else could draw this world as a flat board or a spreadsheet; the simulation underneath would not notice.</p>
   </div>
 </section>
 
@@ -301,28 +306,56 @@
   </div>
 </section>
 
-<section class="step" data-cam='{"at":"WORLD","L":0.44,"p":90,"st":2,"grow":1,"realm":1,"rail":1,"atlas":1,"dim":0.3}'>
+<section class="step chapter" data-cam='{"at":"WORLD","L":0.44,"p":90,"st":2,"grow":1,"realm":1,"atlas":1,"parcels":1,"dim":0.2}'>
+  <div class="title">
+    <p class="kicker">Coda</p>
+    <h2>Parcels all the way down</h2>
+    <p class="sub">The way back to the fire, with the seams showing.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"WORLD","L":0.5,"p":90,"st":2,"grow":1,"realm":1,"atlas":1,"parcels":1}'>
+  <div class="page">
+    <h3>Provinces</h3>
+    <p class="drop">What makes one continuous world workable is that land is split into parcels, and parcels split into smaller parcels. At this distance the parcels are provinces: each city and the land that answers to it.</p>
+    <p>The granularity is a rule, not a render setting. If a feature needs a finer unit, that kind of land becomes parcelable and a parcel gets subdivided; nothing else has to change.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"MANOR","L":0.9,"p":60,"st":1,"grow":1,"parcels":1}'>
+  <div class="page">
+    <h3>Villages, fields and woods</h3>
+    <p>Closer in, a province is made of village parcels, field strips and woodland. The rule that lets woods be felled is what makes &ldquo;Ashford woodland&rdquo; a parcel at all; the rule for crops is what cuts the farmland into strips.</p>
+    <p>This is also where an idea gets tried out: give a new rule its own kind of parcel, run it in the sandbox, and keep it if it earns its place.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":2,"L":5,"p":40,"st":0,"vgrow":1,"build":1,"craft":1,"families":1,"parcels":1,"trader":1}'>
+  <div class="page">
+    <h3>Plots and the common</h3>
+    <p>And all the way down, the village parcel is household plots, a pasture, the common around the fire, the felling and the quarry. These are the same zones you painted in the Hearth, seen as what they always were: the smallest parcels in one tree.</p>
+    <p>The simulation reasons about parcels. Worldgen decides where they can be. Rendering just draws them, at whatever distance and in whatever style.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":-2,"L":3,"p":44,"st":0,"vgrow":1,"grow":1,"dim":0.45}'>
   <div class="page wide">
     <h3>How this fits what we already have</h3>
-    <p>ADR 0027 already sketches tiers of play that zoom out as the game goes on (Band, Settlement, Region, Nation), with the full detail always simulated and lower tiers run by automation. This proposal is a narrower version of that same idea:</p>
-    <ul>
-      <li>Three stages instead of four. The roaming Band folds into the Hearth; you start already settled.</li>
-      <li>Each stage gets its own camera and its own genre of controls, not only a wider view.</li>
-      <li>The span of history shrinks from ancient-to-modern (ADR 0020) to medieval-to-railway, with a short craft tree in the Hearth rather than a march through ages, so ADR 0020 would need amending.</li>
-    </ul>
+    <p>ADR 0027 already sketches tiers of play that zoom out as the game goes on (Band, Settlement, Region, Nation), with the full detail always simulated and lower tiers run by automation. This proposal is close to that, with two changes: three familiar distances instead of four tiers, and a span of history shrunk from ancient-to-modern (ADR 0020) to medieval-to-railway, with a short craft tree rather than a march through ages. ADR 0020 would need amending.</p>
     <h3>Decided so far</h3>
     <ul>
-      <li>A stage changes when its threshold is met, not when the player chooses.</li>
-      <li>You can drop down to any lower stage to look; nothing there needs you.</li>
-      <li>Lower stages stay fully simulated, run by the same logic as computer players, with optional rules the player can write.</li>
-      <li>The Hearth has a basic craft tree for buildings and items, but the age does not change.</li>
+      <li>One continuous world and one camera. No modes, and nothing in the world appears or vanishes with the zoom.</li>
+      <li>Other people exist from the start and can be met from the start.</li>
+      <li>Land is parcelled, parcels nest, and the parcel kinds follow whatever rules the game has.</li>
+      <li>Simulation, worldgen and rendering are separate layers; the parchment map is one renderer of several.</li>
+      <li>Everything stays simulated, run by the same logic as computer players, with optional rules you can write.</li>
+      <li>A basic craft tree for buildings and items, but no change of age.</li>
     </ul>
-    <h3>Still open</h3>
-    <ol>
-      <li>Multiplayer, including players reaching stages at different times. Left for later.</li>
-      <li>The exact thresholds for the Manor and the Realm.</li>
-      <li>Real time or turns in the Hearth, given ADR 0007&rsquo;s simultaneous turns.</li>
-    </ol>
+    <h3>Where I would push back</h3>
+    <p><b>Continuous should not mean flat.</b> If you can do everything at every distance, a realm of forty villages asks for forty villages of attention. Something still has to grow with you: a steward, governors, rules. The zoom is continuous, but what you are offered at each distance should not be.</p>
+    <p><b>Simulating everyone has a cost.</b> Thousands of named people across a continent, deterministically, is a lot. Parcels could be the unit that gets simulated in aggregate when no person in it is being looked at, but that quietly breaks &ldquo;the world doesn&rsquo;t change when you look&rdquo;. We should decide which promise we keep before building either.</p>
+    <p><b>Any renderer means a rich simulation.</b> A close-up village view needs walking people, carried logs and half-built roofs. If the simulation only exposes parcels and totals, only map-style renderers will ever be possible. The data model has to be designed for the closest view we want, not the furthest.</p>
+    <p><b>Real time or turns gets sharper.</b> With one continuous camera there is no natural seam to switch from real time at the fire to ADR 0007&rsquo;s simultaneous turns on the map. This needs deciding early.</p>
   </div>
 </section>
 

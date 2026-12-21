@@ -22,19 +22,23 @@ body {
 }
 body.ready #loading { opacity: 0; pointer-events: none; }
 
-.ribbon { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 3; }
-.ribbon ol {
-  display: flex; gap: 4px; margin: 0; padding: 6px; list-style: none;
-  background: rgba(20, 18, 32, 0.62); border: 1px solid rgba(243, 231, 201, 0.18);
-  border-radius: 999px; backdrop-filter: blur(4px);
+.gauge {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 3; width: 360px;
+  padding: 10px 22px 8px; background: rgba(20, 18, 32, 0.62); border: 1px solid rgba(243, 231, 201, 0.18);
+  border-radius: 14px; backdrop-filter: blur(4px); text-align: center;
 }
-.ribbon li {
-  font: 16px "IM Fell English SC", Georgia, serif; letter-spacing: 0.06em;
-  color: rgba(243, 231, 201, 0.55); padding: 4px 16px; border-radius: 999px;
-  transition: background 0.4s, color 0.4s;
+.gauge .track { position: relative; height: 22px; border-bottom: 1px solid rgba(243, 231, 201, 0.35); }
+.gauge .mk {
+  position: absolute; bottom: 4px; transform: translateX(-50%); font: 400 14px "IM Fell English SC", Georgia, serif;
+  letter-spacing: 0.06em; color: rgba(243, 231, 201, 0.6);
 }
-.ribbon li span { font-size: 12px; margin-right: 8px; opacity: 0.7; }
-.ribbon li.on { background: var(--paper); color: var(--ink); }
+.gauge .mk::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 1px; height: 7px; background: rgba(243, 231, 201, 0.5); }
+.gauge .cursor {
+  position: absolute; bottom: -5px; width: 9px; height: 9px; margin-left: -5px; border-radius: 50%;
+  background: var(--paper); box-shadow: 0 0 0 3px rgba(243, 231, 201, 0.2);
+}
+.gauge .span { margin-top: 7px; font: italic 14px "EB Garamond", Georgia, serif; color: rgba(243, 231, 201, 0.8); }
+.gauge .span::before { content: "In view: "; opacity: 0.6; }
 
 #hud {
   position: fixed; right: 20px; bottom: 20px; z-index: 3; min-width: 230px;
@@ -95,7 +99,7 @@ table.arc tr:first-child td { border-top: none; }
   .page, .page.wide { width: 100%; min-width: 0; }
   .title h1, .title h2, .chapter .title h2 { font-size: 54px; }
   #hud { left: 10px; right: 10px; bottom: 10px; }
-  .ribbon { top: 8px; }
+  .gauge { top: 8px; width: 280px; }
 }
 
 #card {
