@@ -483,27 +483,63 @@ function traderAt(now) {
   return { x: p[0], y: p[1], moving: u < 0.7, a: smooth(0, 0.04, u) * (1 - smooth(0.95, 1, u)) };
 }
 
-const prov = document.createElement('canvas');
-prov.width = prov.height = GW;
+// Before borders: realms are villages sworn to lords, and lords sworn to crowns.
+const lords = cities.filter(c => c.realm >= 0);
+for (const c of lords) c.lord = c;
+const villages = [];
+for (let k = 0; k < 30000 && villages.length < 110; k++) {
+  const x = 20 + ihash(k, 7, 811) * (W - 40), y = 20 + ihash(k, 8, 812) * (W - 40);
+  const h = sampleField(world.H, x, y);
+  if (h < 0.02 || h > 0.42 || sampleField(world.R, x, y) < 2) continue;
+  if (lords.some(c => Math.hypot(c.at[0] - x, c.at[1] - y) < 34) || villages.some(v => Math.hypot(v.at[0] - x, v.at[1] - y) < 28)) continue;
+  const byD = lords.map(c => [c, Math.hypot(c.at[0] - x, c.at[1] - y)]).sort((a, b) => a[1] - b[1]);
+  if (byD[0][1] > 160) continue;
+  let lord = byD[0][0];
+  if (ihash(k, 9, 813) < 0.14) { const o = byD.find(([c]) => c.realm !== lord.realm); if (o && o[1] < byD[0][1] * 1.7) lord = o[0]; }
+  villages.push({ at: [Math.round(x), Math.round(y)], lord, realm: lord.realm });
+}
+const sworn = [...lords, ...villages];
+for (const r of REALMS) r.cx = r.cy = r.n = 0;
+for (const v of sworn) { const r = REALMS[v.realm]; r.cx += v.at[0]; r.cy += v.at[1]; r.n++; }
+for (const r of REALMS) { r.cx /= r.n; r.cy /= r.n; }
+
+const reach = document.createElement('canvas'), prov = document.createElement('canvas');
+reach.width = reach.height = prov.width = prov.height = GW;
 {
-  const pid = new Int16Array(GW * GW).fill(-1);
+  const lab = new Int16Array(GW * GW).fill(-1), fade = new Float32Array(GW * GW);
   for (let i = 0; i < GW * GW; i++) {
-    if (owner[i] < 0) continue;
     const x = (i % GW) * G, y = ((i / GW) | 0) * G;
+    if (sampleField(world.H, x, y) < 0.005) continue;
     let bi = -1, bd = 1e9;
-    cities.forEach((c, j) => { if (c.realm !== owner[i]) return; const d = Math.hypot(c.at[0] - x, c.at[1] - y); if (d < bd) { bd = d; bi = j; } });
-    pid[i] = bi;
-  }
-  const g = prov.getContext('2d'), img = g.createImageData(GW, GW);
-  for (let i = 0; i < GW * GW; i++) {
-    const x = i % GW, y = (i / GW) | 0;
-    if (pid[i] < 0 || x >= GW - 1 || y >= GW - 1) continue;
-    const r = pid[i + 1], d = pid[i + GW];
-    if ((r >= 0 && r !== pid[i] && owner[i + 1] === owner[i]) || (d >= 0 && d !== pid[i] && owner[i + GW] === owner[i])) {
-      img.data[i * 4] = 40; img.data[i * 4 + 1] = 30; img.data[i * 4 + 2] = 30; img.data[i * 4 + 3] = 200;
+    for (let j = 0; j < sworn.length; j++) {
+      const v = sworn[j], R = v.lord === v ? 46 : 30;
+      let d = Math.hypot(v.at[0] - x, v.at[1] - y) / R;
+      if (d > 1.3) continue;
+      d /= 0.75 + 0.5 * vnoise(x / 14, y / 14, 900 + j);
+      if (d < 1 && d < bd) { bd = d; bi = j; }
     }
+    lab[i] = bi; fade[i] = bd;
   }
-  g.putImageData(img, 0, 0);
+  const rg = reach.getContext('2d'), ri = rg.createImageData(GW, GW);
+  const pg = prov.getContext('2d'), pi = pg.createImageData(GW, GW);
+  const realmOf = i => lab[i] < 0 ? -1 : sworn[lab[i]].realm, lordOf = i => lab[i] < 0 ? null : sworn[lab[i]].lord;
+  for (let i = 0; i < GW * GW; i++) {
+    if (lab[i] < 0) continue;
+    const x = i % GW, y = (i / GW) | 0, o = realmOf(i), c = REALMS[o].color;
+    let edge = false, ledge = false;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const mx = x + dx, my = y + dy;
+      if (mx < 0 || my < 0 || mx >= GW || my >= GW) continue;
+      const m = my * GW + mx;
+      if (realmOf(m) !== o) edge = true;
+      else if (lordOf(m) !== lordOf(i)) ledge = true;
+    }
+    const k = edge ? 0.6 : 1;
+    ri.data[i * 4] = c[0] * k; ri.data[i * 4 + 1] = c[1] * k; ri.data[i * 4 + 2] = c[2] * k;
+    ri.data[i * 4 + 3] = edge ? 210 : 40 + 60 * (1 - fade[i]);
+    if (ledge) { pi.data[i * 4] = 40; pi.data[i * 4 + 1] = 30; pi.data[i * 4 + 2] = 30; pi.data[i * 4 + 3] = 170; }
+  }
+  rg.putImageData(ri, 0, 0); pg.putImageData(pi, 0, 0);
 }
 
 // ---------- Camera and scroll ----------
@@ -516,7 +552,7 @@ const anchors = {
   TRADER: () => tradeRoute[Math.max(0, tradeRoute.length - 40)],
   ROUTE: () => [(nearForeign.at[0] + V[0]) / 2, (nearForeign.at[1] + V[1]) / 2],
 };
-const KEYS = ['craft', 'families', 'blaze', 'labour', 'card', 'orders', 'build', 'night', 'atlas', 'L', 'p', 'st', 'labels', 'ring', 'winter', 'vgrow', 'grow', 'carts', 'realm', 'rail', 'dim', 'needs', 'trader', 'route', 'parcels', 'rules', 'reeves'];
+const KEYS = ['craft', 'families', 'blaze', 'labour', 'card', 'orders', 'build', 'night', 'atlas', 'L', 'p', 'st', 'labels', 'ring', 'winter', 'vgrow', 'grow', 'carts', 'realm', 'rail', 'dim', 'needs', 'trader', 'route', 'parcels', 'rules', 'reeves', 'ledger'];
 const steps = [...document.querySelectorAll('[data-cam]')].map(el => {
   const c = JSON.parse(el.dataset.cam);
   const k = { el, at: anchors[c.at || 'V'], dx: c.dx || 0, dy: c.dy || 0 };
@@ -607,7 +643,9 @@ function frame(now) {
   if (cam.realm > 0) {
     b.globalAlpha = cam.realm * (1 + cam.atlas * 0.6) > 1 ? 1 : cam.realm * (1 + cam.atlas * 0.6);
     b.imageSmoothingEnabled = false;
-    b.drawImage(terr, 0, 0, W, W);
+    const hard = smooth(0.55, 1, cam.rail), a = b.globalAlpha;
+    if (hard < 1) { b.globalAlpha = a * (1 - hard); b.drawImage(reach, 0, 0, W, W); }
+    if (hard > 0) { b.globalAlpha = a * hard; b.drawImage(terr, 0, 0, W, W); }
     b.globalAlpha = 1;
   }
   const rA = cam.parcels * (1 - smooth(0.6, 0.9, cam.L));
@@ -820,6 +858,11 @@ function frame(now) {
       b.globalAlpha = cam.realm;
       b.drawImage(spr, Math.round(x - spr.ax), Math.round(y - spr.ay));
     }
+    for (const v of villages) {
+      const [x, y] = P(v.at[0], v.at[1]);
+      b.fillStyle = '#2a2026'; b.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4);
+      b.fillStyle = `rgb(${REALMS[v.realm].color})`; b.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2);
+    }
     b.globalAlpha = 1;
   }
 
@@ -831,6 +874,22 @@ function frame(now) {
   vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const Q = (x, y) => { const [a, c] = P(x, y); return [a * pix, c * pix]; };
 
+  const fealty = smooth(0.3, 0.8, cam.realm) * (1 - smooth(0.55, 1, cam.rail) * 0.7);
+  if (fealty > 0.01) {
+    vctx.globalAlpha = fealty;
+    for (const v of sworn) {
+      const to = v.lord === v ? caps[v.realm] : v.lord;
+      if (to === v) continue;
+      const [ax, ay] = Q(v.at[0], v.at[1]), [bx, by] = Q(to.at[0], to.at[1]);
+      const c = REALMS[v.realm].color;
+      vctx.strokeStyle = `rgba(${c.map(k => k * 0.6 | 0).join(',')},0.85)`;
+      vctx.lineWidth = v.lord === v ? 2 : 1;
+      vctx.setLineDash(v.lord === v ? [6, 4] : []);
+      vctx.beginPath(); vctx.moveTo(ax, ay); vctx.lineTo(bx, by); vctx.stroke();
+    }
+    vctx.setLineDash([]);
+    vctx.globalAlpha = 1;
+  }
   if (cam.rail > 0) {
     for (const r of rails) {
       const t = Math.min(1, Math.max(0, (cam.rail - r.r0) / (r.r1 - r.r0)));
@@ -1023,6 +1082,7 @@ function frame(now) {
         pill(lx, y + 18, `${r.title} ${r.name}: ${r.traits}`);
         vctx.fillStyle = 'rgba(20,18,26,0.72)'; vctx.fillRect(lx - 30, y + 32, 60, 6);
         vctx.fillStyle = r.loyal > 0.5 ? '#8fc070' : '#d86040'; vctx.fillRect(lx - 29, y + 33, 58 * r.loyal, 4);
+        if (cam.ledger > 0.01 && r.ledger) { vctx.globalAlpha = sA * cam.reeves * cam.ledger; pill(lx, y + 54, r.ledger); }
       }
       vctx.globalAlpha = sA;
     }
@@ -1088,6 +1148,7 @@ function frame(now) {
 function pill(x, y, text) {
   vctx.font = 'italic 14px "EB Garamond", Georgia, serif';
   const w = vctx.measureText(text).width + 16;
+  x = Math.min(innerWidth - w / 2 - 8, Math.max(w / 2 + 8, x));
   vctx.fillStyle = 'rgba(20,18,26,0.72)';
   vctx.beginPath(); vctx.roundRect(x - w / 2, y - 12, w, 21, 10); vctx.fill();
   vctx.fillStyle = '#f6ecd2';
@@ -1118,9 +1179,9 @@ const RULES = {
 };
 const REEVES = {
   Ashford: { title: 'You', name: 'rule here', traits: 'in person', loyal: 1 },
-  Wheatley: { title: 'Reeve', name: 'Godric', traits: 'diligent, cautious', loyal: 0.85 },
-  Greyhollow: { title: 'Reeve', name: 'Aelwyn', traits: 'greedy, able', loyal: 0.45 },
-  Saltmere: { title: 'Reeve', name: 'Brun', traits: 'lazy, well liked', loyal: 0.7 },
+  Wheatley: { title: 'Reeve', name: 'Godric', traits: 'content (fed, on the road)', loyal: 0.85, ledger: 'Reports 140 grain · holds 138' },
+  Greyhollow: { title: 'Reeve', name: 'Aelwyn', traits: 'restless (short of food, cut off)', loyal: 0.45, ledger: 'Reports 60 iron · holds 41' },
+  Saltmere: { title: 'Reeve', name: 'Brun', traits: 'idle (well fed, rarely checked)', loyal: 0.7, ledger: 'Reports all well · levy 9 days late' },
 };
 const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
 let lastHud = '';
@@ -1143,7 +1204,7 @@ function updateHud(cam) {
     hud.eye.textContent = 'Ashford and its villages';
   } else {
     const km = Math.round(rails.reduce((a, r) => a + r.pts.length * Math.min(1, Math.max(0, (cam.rail - r.r0) / (r.r1 - r.r0))), 0) * 0.25);
-    html = `<b>The Realm</b><span>Cities <i>${cities.filter(c => c.realm === 0).length}</i></span><span>Rivals <i>${REALMS.length - 1}</i></span><span>Railway <i>${km} km</i></span>`;
+    html = `<b>The Realm</b><span>Sworn villages <i>${sworn.filter(c => c.realm === 0).length}</i></span><span>Rivals <i>${REALMS.length - 1}</i></span><span>Railway <i>${km} km</i></span>`;
     hud.eye.textContent = REALMS[0].name;
   }
   if (html !== lastHud) { hud.panel.innerHTML = html; lastHud = html; }
