@@ -33,6 +33,12 @@
   <div class="thought"></div>
 </div>
 
+<div id="labour">
+  <h4>Jobs in the village</h4>
+  <table><tbody></tbody></table>
+  <p>Press + or &minus; to move people between jobs.</p>
+</div>
+
 <aside id="hud">
   <div id="eye"></div>
   <div id="panel"></div>
@@ -82,7 +88,7 @@
   <div class="page">
     <h3>Everyone has a name</h3>
     <p class="drop">The game opens close to the ground, in a low three-quarter view where the villagers are the biggest things on screen. There are only a few of them, and each one matters: Edda and Osric fell trees, Wynn forages, Hild carries water up from the river, Bran builds, Cuthbert breaks stone, and old Aelf keeps the fire.</p>
-    <p>The pleasure of this stage is watching a plan turn into people walking about.</p>
+    <p>The Hearth takes its cues from colony builders such as Banished and Stonehearth: a handful of people, a hard landscape, and the slow work of turning one into a home for the other.</p>
   </div>
 </section>
 
@@ -102,11 +108,19 @@
   </div>
 </section>
 
+<section class="step" data-cam='{"at":"V","dx":4,"L":6,"p":38,"st":0,"labels":1,"labour":1}'>
+  <div class="page">
+    <h3>Hands, not heroes</h3>
+    <p class="drop">You do not pick who chops wood. You decide how many people do, and the village sorts out who. This is the Banished approach to labour: a short list of jobs with a number beside each, and the consequences arrive a season later.</p>
+    <p>Try it with the panel on the right. Move two people onto woodcutting and the woodpile grows while the berry baskets empty; take the builder away and the cottage waits. With seven people, every hand you move is a choice about what to go without.</p>
+  </div>
+</section>
+
 <section class="step" data-cam='{"at":"V","dx":-2,"dy":-4,"L":5,"p":40,"st":0,"orders":1}'>
   <div class="page">
     <h3>Orders, not steps</h3>
-    <p class="drop">You never tell Edda which tree to cut. You mark a stand of trees for felling, bushes for harvest, an outcrop for quarrying, a patch of ground as the stockpile and a plot for a new cottage.</p>
-    <p>Villagers pick the work up themselves by job and priority, nearest first, and stop when a need gets urgent. Every order you give is a place on the map, so the screen always shows what the village is trying to do.</p>
+    <p class="drop">Jobs say who works; orders say where. You mark a stand of trees for felling, bushes for harvest, an outcrop for quarrying, a patch of ground as the stockpile and a plot for a new cottage.</p>
+    <p>Villagers pick the work up themselves, nearest first, and stop when a need gets urgent. Every order is a place on the map, so the screen always shows what the village is trying to do.</p>
   </div>
 </section>
 
@@ -133,15 +147,45 @@
   </div>
 </section>
 
-<section class="step" data-cam='{"at":"V","L":8,"p":38,"st":0,"night":1,"build":1,"labels":0.6}'>
+<section class="step" data-cam='{"at":"V","dx":0,"dy":-2,"L":5,"p":40,"st":0,"build":1,"craft":1}'>
   <div class="page">
-    <h3>Nightfall</h3>
-    <p class="drop">When the light goes, people go home. Windows glow, smoke rises from the chimneys and the village shrinks to the circle of the fire. Someone has to keep it going all night, and the woodpile pays for it.</p>
-    <p>Days are short in play, a few minutes each, so the rhythm of work, food and sleep is something you feel rather than manage. Night is also where later threats could live: wolves at the edge of the firelight, or a fire left untended.</p>
+    <h3>The craft tree</h3>
+    <p class="drop">There is a tree of things to learn, but it is short and it never leaves the age you started in. Each step unlocks a building or a better item, and the buildings appear in the village as you learn them: a well, a carpenter&rsquo;s workshop, a drying rack by the river, a smithy.</p>
+    <div class="tree">
+      <div class="on"><h5>Felling</h5><small>logs, firewood</small></div>
+      <div class="on"><h5>Foraging</h5><small>berries, roots</small></div>
+      <div class="on"><h5>Quarrying</h5><small>loose stone</small></div>
+      <div class="on"><h5>Carpentry</h5><small>workshop, planks</small></div>
+      <div class="on"><h5>Drying</h5><small>rack, preserved food</small></div>
+      <div class="on"><h5>Well digging</h5><small>clean water</small></div>
+      <div><h5>Joinery</h5><small>furniture, carts</small></div>
+      <div class="on"><h5>Tilling</h5><small>fields, granary</small></div>
+      <div class="on"><h5>Smithing</h5><small>iron tools</small></div>
+      <div><h5>Charcoal</h5><small>hotter forges</small></div>
+      <div><h5>Weaving</h5><small>wool, warm clothes</small></div>
+      <div><h5>Masonry</h5><small>stone houses</small></div>
+    </div>
+    <p>Two ideas borrowed from the genre keep it physical. As in Stonehearth, knowledge comes from doing: a quarrier who has broken enough stone can teach masonry, and a carpenter makes the tools that turn a villager into a smith. As in Banished, tools and clothes wear out, so a village that learns smithing still has to keep the forge fed.</p>
   </div>
 </section>
 
-<section class="step" data-cam='{"at":"V","L":6,"p":40,"st":0,"winter":1,"labels":1,"needs":1,"build":1}'>
+<section class="step" data-cam='{"at":"V","dx":-4,"dy":2,"L":6,"p":38,"st":0,"build":1,"craft":1,"families":1}'>
+  <div class="page">
+    <h3>Families and newcomers</h3>
+    <p class="drop">People are the scarcest resource, and there are two ways to get more. Couples with a home of their own raise children, who follow their parents about and grow into workers a few seasons later. So every cottage you build is also a decision about the future workforce.</p>
+    <p>And a village that looks prosperous draws strangers. A small party arrives along the river with everything they own on their backs; taking them in costs food and a roof now, and pays back in hands later. Turning them away is always an option.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","L":8,"p":38,"st":0,"night":1,"build":1,"craft":1,"families":1,"labels":0.6}'>
+  <div class="page">
+    <h3>Nightfall</h3>
+    <p class="drop">When the light goes, people go home. Windows glow, smoke rises from the chimneys and the village shrinks to the circle of the fire. Someone has to keep it going all night, and the woodpile pays for it.</p>
+    <p>Days are short in play, a few minutes each, so the rhythm of work, food and sleep is something you feel rather than manage.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","L":6,"p":40,"st":0,"winter":1,"labels":1,"needs":1,"build":1,"craft":1,"families":1}'>
   <div class="page">
     <h3>Winter is the exam</h3>
     <p>Seasons give the Hearth its rhythm. Spring and summer are for gathering and building; autumn is for filling the stores; winter is when you find out whether you did enough. Warmth drains faster, the bushes are bare and firewood burns quickly.</p>
@@ -149,11 +193,34 @@
   </div>
 </section>
 
-<section class="step" data-cam='{"at":"V","dx":2,"dy":2,"L":4,"p":42,"st":0,"vgrow":1,"build":1}'>
+<section class="step" data-cam='{"at":"BURN","dx":-4,"L":8,"p":38,"st":0,"build":1,"craft":1,"families":1,"blaze":1}'>
+  <div class="page">
+    <h3>Hard times</h3>
+    <p class="drop">Things go wrong, and the Hearth is where they hurt most. A spark lands on a thatched roof and everyone drops what they are doing to form a bucket chain from the river; a well nearby would have helped. Other hard times are quieter: sickness from bad water or too little variety in the diet, a wet summer that ruins the harvest, tools that break with no smith to mend them, wolves at the edge of the firelight.</p>
+    <p>None of these should end a game outright. They are the reason the stores, the well and the spare hands matter.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":2,"L":4,"p":42,"st":0,"vgrow":0.7,"build":1,"craft":1,"families":1}'>
+  <div class="page">
+    <h3>It runs itself</h3>
+    <p class="drop">Nothing in the Hearth stops when you look away. Every village, yours included, is run by the same logic that runs the computer&rsquo;s settlements: needs, jobs, orders and a set of simple rules. When you leave, that logic takes over, and every villager is still simulated in full.</p>
+    <p>If you want more say, you can write your own rules, and they run in every one of your villages from then on:</p>
+    <ul class="rules">
+      <li><b>When</b> firewood falls below 40, <b>move</b> two people to woodcutting.</li>
+      <li><b>Every night</b>, <b>keep</b> one fire keeper awake.</li>
+      <li><b>In autumn</b>, foragers <b>fill</b> the baskets before anything else.</li>
+      <li><b>When</b> a roof catches fire, everyone nearby <b>fetches</b> water.</li>
+    </ul>
+    <p>Rules are optional. The defaults should run a decent village on their own; rules are for players who enjoy tuning the machine.</p>
+  </div>
+</section>
+
+<section class="step" data-cam='{"at":"V","dx":2,"dy":2,"L":4,"p":42,"st":0,"vgrow":1,"build":1,"craft":1,"families":1}'>
   <div class="page">
     <h3>The threshold</h3>
-    <p>Growth itself opens the next stage. A rough first rule: once the village has a granary, a dozen or more people, a pen of animals, and has survived a winter, a steward arrives and offers to run the day-to-day.</p>
-    <p>Accepting is the moment the camera lifts. Your villagers keep working exactly as before, but the game now trusts them to do it without you.</p>
+    <p>Moving up is not a button. When the village meets the threshold (roughly: a granary, a dozen or more people, a pen of animals, and a winter survived) the steward arrives and the camera lifts on its own.</p>
+    <p>You can always drop back down to look at any village, at any point in the game, and watch your people at work. Nothing there needs you any more; that is what it means to have grown.</p>
   </div>
 </section>
 
@@ -169,7 +236,7 @@
   <div class="page">
     <h3>Plots, not people</h3>
     <p class="drop">From this height the villagers are too small to follow, and you are no longer asked to. The unit of play becomes the household and its plot: a cottage, a strip of field, a trade. You zone land, assign fields to crops, and set what the village should be working on this season.</p>
-    <p>Individual needs are still simulated underneath, but they surface as averages and warnings: <em>Ashford is short of firewood</em>, rather than <em>Hild is cold</em>.</p>
+    <p>Individual needs are still simulated underneath, but they surface as averages and warnings: <em>Ashford is short of firewood</em>, rather than <em>Hild is cold</em>. Click into any village and the camera drops back to the Hearth view to let you watch.</p>
   </div>
 </section>
 
@@ -241,14 +308,20 @@
     <ul>
       <li>Three stages instead of four. The roaming Band folds into the Hearth; you start already settled.</li>
       <li>Each stage gets its own camera and its own genre of controls, not only a wider view.</li>
-      <li>The span of history shrinks from ancient-to-modern (ADR 0020) to medieval-to-railway, so ADR 0020 would need amending.</li>
+      <li>The span of history shrinks from ancient-to-modern (ADR 0020) to medieval-to-railway, with a short craft tree in the Hearth rather than a march through ages, so ADR 0020 would need amending.</li>
     </ul>
-    <h3>Questions to settle</h3>
+    <h3>Decided so far</h3>
+    <ul>
+      <li>A stage changes when its threshold is met, not when the player chooses.</li>
+      <li>You can drop down to any lower stage to look; nothing there needs you.</li>
+      <li>Lower stages stay fully simulated, run by the same logic as computer players, with optional rules the player can write.</li>
+      <li>The Hearth has a basic craft tree for buildings and items, but the age does not change.</li>
+    </ul>
+    <h3>Still open</h3>
     <ol>
-      <li>Is moving up a stage chosen by the player, or does it happen when the threshold is met?</li>
-      <li>Can you drop back down to the Hearth of any town, and does anything there still need you?</li>
-      <li>In multiplayer, what happens when one player reaches the Realm while another is still at the Hearth?</li>
-      <li>How much of the Hearth is still simulated per person once nobody is watching it?</li>
+      <li>Multiplayer, including players reaching stages at different times. Left for later.</li>
+      <li>The exact thresholds for the Manor and the Realm.</li>
+      <li>Real time or turns in the Hearth, given ADR 0007&rsquo;s simultaneous turns.</li>
     </ol>
   </div>
 </section>

@@ -132,6 +132,44 @@ const villagers = NAMES.map((name, i) => ({
 }));
 const stock = { wood: 24, food: 18, water: 6, stone: 5 };
 
+// Buildings unlocked through the craft tree, placed on open ground away from everything else.
+const taken = [...huts, granaryAt, pile, baskets, stonePile, { x: PEN[0], y: PEN[1] }, { x: OUTCROP[0], y: OUTCROP[1] }, { x: V[0], y: V[1] }, ...gardens];
+function place(cands, gap = 8) {
+  for (const [dx, dy] of cands) {
+    const x = V[0] + dx, y = V[1] + dy;
+    if (!clear(x, y) || taken.some(o => Math.hypot(o.x - x, o.y - y) < gap)) continue;
+    const o = { x, y }; taken.push(o); return o;
+  }
+  const o = { x: V[0] + cands[0][0], y: V[1] + cands[0][1] }; taken.push(o); return o;
+}
+const crafts = [
+  { at: place([[-4, -9], [5, -2], [-6, 2], [0, 6]], 5), spr: () => S.well, need: 0.2 },
+  { at: place([[-22, 8], [16, -16], [-18, -14], [24, 4], [-26, -6]]), spr: () => S.workshop, need: 0.45 },
+  { at: place([[-14, 15], [12, 15], [-20, 18], [6, 18]], 6), spr: () => S.rack, need: 0.65 },
+  { at: place([[14, -18], [-24, -12], [26, 10], [-14, -20], [20, 16]]), spr: t => S.smithy[Math.floor(t / 300) % 2], need: 0.85 },
+];
+const BURN = huts[3];
+const children = [0, 2, 4].map((p, k) => ({ parent: villagers[p], x: V[0], y: V[1], k, t: villagers[p].i }));
+let comePath = null;
+{
+  const k = Math.max(0, world.river.findIndex(q => Math.hypot(q[0] - riverSpot[0], q[1] - riverSpot[1]) < 3) - 70);
+  const q = world.river[k];
+  comePath = resample([[q[0], q[1] - 6], [V[0] - 6, V[1] + 2]], 0.5);
+}
+
+function assign(job, delta) {
+  const counts = {};
+  for (const v of villagers) counts[v.job] = (counts[v.job] || 0) + 1;
+  const move = (v, to) => { if (v.target) v.target.claimed = false; v.job = to; v.state = 'pick'; v.carry = ''; };
+  if (delta > 0) {
+    const from = villagers.filter(v => v.job !== job).sort((a, b) => counts[b.job] - counts[a.job])[0];
+    if (from) move(from, job);
+  } else {
+    const v = villagers.find(v => v.job === job);
+    if (v) move(v, job === 'forage' ? 'wood' : 'forage');
+  }
+}
+
 function nearestMarked(v) {
   const c = forest.filter(t => t.alive && t.marked && !t.claimed);
   c.sort((a, b) => Math.hypot(a.x - v.x, a.y - v.y) - Math.hypot(b.x - v.x, b.y - v.y));
@@ -146,7 +184,7 @@ function simVillage(dt, cam) {
     v.warmth = Math.max(0, v.warmth - dt * (0.004 + winter * 0.03 + night * 0.01));
     v.rest = v.inside ? Math.min(1, v.rest + dt * 0.1) : Math.max(0, v.rest - dt * 0.006);
     if (Math.hypot(v.x - V[0], v.y - V[1]) < 7) v.warmth = Math.min(1, v.warmth + dt * 0.12);
-    const sleepy = night > 0.5 && v.job !== 'fire';
+    const sleepy = night > 0.5 && v.job !== 'fire' && cam.blaze < 0.5;
     if (v.inside) { if (!sleepy) { v.inside = false; v.state = 'pick'; } else continue; }
     if (sleepy && v.goal !== 'sleep') {
       if (v.target) v.target.claimed = false;
@@ -154,7 +192,8 @@ function simVillage(dt, cam) {
     }
     if (v.state === 'pick') {
       v.target = null;
-      if (v.food < 0.3 && stock.food > 0) { v.goal = 'eat'; v.tx = baskets.x + 2; v.ty = baskets.y + 1; }
+      if (cam.blaze > 0.5 && v.job !== 'fire') { v.goal = 'draw'; v.tx = riverSpot[0] + (rand() - 0.5) * 4; v.ty = riverSpot[1]; }
+      else if (v.food < 0.3 && stock.food > 0) { v.goal = 'eat'; v.tx = baskets.x + 2; v.ty = baskets.y + 1; }
       else if (v.warmth < 0.25 || (night > 0.5 && v.job === 'fire')) { v.goal = 'warm'; const a = v.i; v.tx = V[0] + Math.cos(a) * 3.5; v.ty = V[1] + Math.sin(a) * 2.5; }
       else if (v.job === 'build' && building) { v.goal = 'hammer'; v.tx = SITE.x - 5 + rand() * 10; v.ty = SITE.y + 1.5; }
       else if (v.job === 'wood' || v.job === 'build') { const t = nearestMarked(v); if (!t) { markMore(); v.goal = 'idle'; v.tx = V[0]; v.ty = V[1] + 4; } else { t.claimed = true; v.goal = 'chop'; v.target = t; v.tx = t.x - 1.5; v.ty = t.y + 0.5; } }
@@ -181,7 +220,7 @@ function simVillage(dt, cam) {
         if (v.goal === 'chop') { if (v.target) { v.target.alive = false; v.target.shake = 0; markMore(); } haul('log', pile); continue; }
         if (v.goal === 'gather') { haul('berry', baskets); continue; }
         if (v.goal === 'quarry') { haul('stone', stonePile); continue; }
-        if (v.goal === 'draw') { haul('water', { x: V[0] + 2, y: V[1] + 1 }); continue; }
+        if (v.goal === 'draw') { haul('water', cam.blaze > 0.5 ? { x: BURN.x - 3 + rand() * 6, y: BURN.y + 1 } : { x: V[0] + 2, y: V[1] + 1 }); continue; }
         if (v.goal === 'haul') {
           if (v.carry === 'log') stock.wood += 1;
           if (v.carry === 'berry') stock.food += 2;
@@ -196,6 +235,13 @@ function simVillage(dt, cam) {
     }
   }
   if (stock.wood > 0 && rand() < dt * 0.25 * (1 + winter * 3)) stock.wood--;
+  for (const c of children) {
+    const p = c.parent, a = performance.now() / 900 + c.k * 2;
+    const tx = p.x + Math.cos(a) * 2.2, ty = p.y + 1.2 + Math.sin(a) * 1;
+    const d = Math.hypot(tx - c.x, ty - c.y);
+    c.moving = d > 0.3;
+    if (d > 0.05) { const sp = Math.min(d, dt * 6.5); c.x += (tx - c.x) / d * sp; c.y += (ty - c.y) / d * sp; }
+  }
   for (const sh of sheep) {
     const dx = sh.tx - sh.x, dy = sh.ty - sh.y, d = Math.hypot(dx, dy);
     if (d < 0.2) { sh.tx = PEN[0] + (rand() - 0.5) * 9; sh.ty = PEN[1] + (rand() - 0.5) * 4.5; }
@@ -428,12 +474,12 @@ const trains = rails.map((r, i) => ({ r, s: (i * 0.31) % 1, dir: 1 }));
 // ---------- Camera and scroll ----------
 const anchors = {
   V: () => V, WORLD: () => [W * 0.5, W * 0.5],
-  EDDA: () => [villagers[0].x, villagers[0].y], SITE: () => [SITE.x, SITE.y + 2],
+  EDDA: () => [villagers[0].x, villagers[0].y], SITE: () => [SITE.x, SITE.y + 2], BURN: () => [BURN.x, BURN.y],
   MANOR: () => { const xs = [V[0], WHEAT[0], GREY[0], SALT[0]], ys = [V[1], WHEAT[1], GREY[1], SALT[1]]; return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; },
   ASHFORD_WHEAT: () => [(V[0] + WHEAT[0]) / 2, (V[1] + WHEAT[1]) / 2],
   REALM: () => [REALMS[0].cx, REALMS[0].cy],
 };
-const KEYS = ['card', 'orders', 'build', 'night', 'atlas', 'L', 'p', 'st', 'labels', 'ring', 'winter', 'vgrow', 'grow', 'carts', 'realm', 'rail', 'dim', 'needs'];
+const KEYS = ['craft', 'families', 'blaze', 'labour', 'card', 'orders', 'build', 'night', 'atlas', 'L', 'p', 'st', 'labels', 'ring', 'winter', 'vgrow', 'grow', 'carts', 'realm', 'rail', 'dim', 'needs'];
 const steps = [...document.querySelectorAll('[data-cam]')].map(el => {
   const c = JSON.parse(el.dataset.cam);
   const k = { el, at: anchors[c.at || 'V'], dx: c.dx || 0, dy: c.dy || 0 };
@@ -469,9 +515,10 @@ addEventListener('resize', resize);
 resize();
 
 const flakes = Array.from({ length: 260 }, (_, i) => ({ x: ihash(i, 1, 9), y: ihash(i, 2, 9), s: 0.4 + ihash(i, 3, 9) }));
-let cardT = 0;
+let cardT = 0, labourKey = '';
 const hud = {
   card: document.getElementById('card'),
+  labour: document.getElementById('labour'),
   stage: [...document.querySelectorAll('.ribbon li')],
   panel: document.getElementById('panel'),
   eye: document.getElementById('eye'),
@@ -578,6 +625,26 @@ function frame(now) {
     { const [x, y] = P(stonePile.x, stonePile.y); for (let k = 0; k < Math.min(6, Math.ceil(stock.stone / 3)); k++) draws.push([y, S.boulder[1 + (k % 2) * 2 - (k % 2)], x + (k % 3) * 4 - 4, y - Math.floor(k / 3) * 2, dA]); }
     { const [x, y] = P(baskets.x, baskets.y); draws.push([y, S.basket[stock.food > 0 ? 1 : 0], x, y, dA]); draws.push([y, S.basket[stock.food > 8 ? 1 : 0], x + 4, y + 1, dA]); }
     { const [x, y] = P(V[0], V[1]); draws.push([y, S.fire[Math.floor(now / 140) % 3], x, y, dA]); }
+    const craftLvl = cam.grow > 0 ? 1 : cam.craft;
+    for (const c of crafts) {
+      const a = smooth(c.need - 0.08, c.need, craftLvl);
+      if (a <= 0) continue;
+      const [x, y] = P(c.at.x, c.at.y);
+      draws.push([y, c.spr(now), x, y, a * dA]);
+    }
+    if (cam.families > 0.02) {
+      for (const c of children) {
+        if (c.parent.inside) continue;
+        const [x, y] = P(c.x, c.y);
+        draws.push([y, S.child[c.t][c.moving ? Math.floor(now / 140 + c.k) % 2 : 0], x, y, dA * cam.families]);
+      }
+      for (let k = 0; k < 3; k++) {
+        const t = ((now / 26000) + k * 0.012) % 1;
+        const q = comePath[Math.floor(t * (comePath.length - 1))];
+        const [x, y] = P(q[0], q[1] + (k % 2) * 0.8);
+        draws.push([y, S.villager[(k + 4) % 7][5][Math.floor(now / 170 + k) % 2], x, y, dA * cam.families * smooth(0.97, 0.9, t)]);
+      }
+    }
     if (cam.card > 0.02) { const v = villagers[0]; const [x, y] = P(v.x, v.y); draws.push([y - 0.2, S.ring, x, y, cam.card * dA]); }
     for (const v of villagers) {
       if (v.inside) continue;
@@ -622,6 +689,36 @@ function frame(now) {
         b.fillRect(Math.round(x + ph * 7 + Math.sin(ph * 9 + k) * 1.2), Math.round(y - ph * 16), sz, sz);
       }
     }
+    b.globalAlpha = 1;
+  }
+  if (cam.blaze > 0.01 && dA > 0.02) {
+    const spr = S.cottage[BURN.k];
+    const [hx, hy] = P(BURN.x, BURN.y);
+    const x0 = Math.round(hx - spr.ax), y0 = Math.round(hy - spr.ay);
+    b.globalAlpha = cam.blaze * 0.65 * dA;
+    b.fillStyle = PAL.bark[0];
+    b.fillRect(x0 + 2, y0 + 1, spr.width - 4, 5);
+    for (let k = 0; k < 16; k++) {
+      const ph = (now / 2200 + k / 16) % 1;
+      b.globalAlpha = cam.blaze * dA * (1 - ph) * 0.85;
+      b.fillStyle = PAL.mud[ph < 0.4 ? 0 : 1];
+      const sz = 2 + Math.floor(ph * 4);
+      b.fillRect(Math.round(x0 + spr.width / 2 + ph * 14 + Math.sin(k * 1.7 + ph * 6) * 3 - sz / 2), Math.round(y0 - 6 - ph * 34), sz, sz);
+    }
+    for (let k = 0; k < 46; k++) {
+      const ph = (now / 520 + k / 46 + ihash(k, 2, 8)) % 1;
+      const fx = x0 + 1 + Math.floor(ihash(k, 3, 8) * (spr.width - 2));
+      const base = y0 + 2 + Math.abs(fx - x0 - spr.width / 2) * 0.35;
+      const hgt = 4 + ihash(k, 4, 8) * 9;
+      b.globalAlpha = cam.blaze * dA * Math.min(1, (1 - ph) * 1.6);
+      b.fillStyle = PAL.ember[Math.min(5, 1 + Math.floor((1 - ph) * 5))];
+      b.fillRect(fx + Math.round(Math.sin(now / 120 + k) * 0.6), Math.round(base - ph * hgt), 1, ph < 0.5 ? 2 : 1);
+    }
+    b.globalCompositeOperation = 'lighter';
+    b.globalAlpha = cam.blaze * dA * (0.5 + Math.sin(now / 80) * 0.1);
+    b.fillStyle = 'rgba(255,120,30,0.35)';
+    b.beginPath(); b.ellipse(x0 + spr.width / 2, y0 + 3, spr.width * 0.9, 9, 0, 0, Math.PI * 2); b.fill();
+    b.globalCompositeOperation = 'source-over';
     b.globalAlpha = 1;
   }
   if (cam.night > 0.01) {
@@ -833,6 +930,21 @@ function frame(now) {
     }
   } else hud.card.style.opacity = 0;
 
+  const lab = cam.labour * dA;
+  hud.labour.style.opacity = lab;
+  hud.labour.style.pointerEvents = lab > 0.5 ? 'auto' : 'none';
+  if (lab > 0.02) {
+    const key = villagers.map(v => v.job).join();
+    if (key !== labourKey) {
+      labourKey = key;
+      hud.labour.querySelector('tbody').innerHTML = Object.keys(ROLE).map(j => {
+        const who = villagers.filter(v => v.job === j);
+        return `<tr><th>${ROLE[j]}</th><td class="who">${who.map(v => `<i style="background:${TUNICS[v.i]}" title="${v.name}"></i>`).join('')}</td>` +
+          `<td><button data-j="${j}" data-d="-1" aria-label="Fewer">&minus;</button><b>${who.length}</b><button data-j="${j}" data-d="1" aria-label="More">+</button></td></tr>`;
+      }).join('');
+    }
+  }
+
   if (cam.dim > 0) { vctx.fillStyle = `rgba(16,14,24,${cam.dim * 0.55})`; vctx.fillRect(0, 0, innerWidth, innerHeight); }
 
   updateHud(cam);
@@ -870,7 +982,7 @@ function updateHud(cam) {
   let html;
   if (st === 0) {
     const season = (cam.winter > 0.5 ? 'Winter' : SEASONS[2]) + (cam.night > 0.5 ? ', night' : '');
-    const people = 7 - (cam.vgrow > 0.95 ? 0 : 0) + Math.floor(cam.vgrow * 12);
+    const people = 7 + Math.round(cam.families * 3) + Math.floor(cam.vgrow * 12);
     html = `<b>${season}</b><span>People <i>${people}</i></span><span>Wood <i>${stock.wood}</i></span><span>Food <i>${stock.food}</i></span><span>Stone <i>${stock.stone}</i></span><span>Water <i>${stock.water}</i></span>`;
     hud.eye.textContent = 'The villager’s eye';
   } else if (st === 1) {
@@ -897,6 +1009,10 @@ function updateHud(cam) {
   pg.fillStyle = PAL.grass[3]; pg.fillRect(0, 0, pc.width, pc.height);
   pg.drawImage(S.villager[0][0][0], 0, 0, 5, 9, 12, 2, 40, 72);
 }
+hud.labour.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (btn) assign(btn.dataset.j, +btn.dataset.d);
+});
 document.body.classList.add("ready");
 window.READY = true;
 requestAnimationFrame(frame);

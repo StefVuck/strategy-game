@@ -165,6 +165,7 @@ function villager(tunic, frame, carry) {
     if (carry === 'log') { for (let x = 0; x < 5; x++) p(x, 0, PAL.bark[x < 2 ? 4 : 3]); }
     if (carry === 'berry') { p(1, 0, '#b8324a'); p(2, 0, '#c84a5a'); p(3, 0, '#8a2236'); }
     if (carry === 'water') { p(1, 0, PAL.rock[3]); p(2, 0, PAL.water[3]); p(3, 0, PAL.rock[2]); }
+    if (carry === 'pack') { p(1, 0, PAL.thatch[3]); p(2, 0, PAL.thatch[4]); p(3, 0, PAL.thatch[2]); p(3, 1, PAL.thatch[1]); }
     if (carry === 'stone') { p(1, 0, PAL.rock[4]); p(2, 0, PAL.rock[5]); p(3, 0, PAL.rock[3]); }
     p(2, 1, '#4a3428'); p(1, 2, '#e2b48c'); p(2, 2, '#e8c09a'); p(3, 2, '#c8966e');
     for (let y = 3; y < 6; y++) { p(1, y, tunic); p(2, y, tunic); p(3, y, 'rgba(0,0,0,0.25)'); p(3, y, tunic); }
@@ -268,6 +269,58 @@ function selectRing() {
   });
 }
 
+function well() {
+  return makeSprite(9, 11, 4, 10, p => {
+    for (let x = 0; x < 9; x++) p(x, 1, PAL.thatch[x < 4 ? 4 : 2]);
+    for (let x = 1; x < 8; x++) p(x, 0, PAL.thatch[5]);
+    for (let x = 0; x < 9; x++) p(x, 2, PAL.thatch[1]);
+    for (let y = 3; y < 7; y++) { p(1, y, PAL.bark[3]); p(7, y, PAL.bark[2]); }
+    p(4, 3, PAL.bark[1]); p(4, 4, PAL.rock[3]); p(3, 5, PAL.rock[3]); p(4, 5, PAL.water[1]);
+    for (let y = 7; y < 11; y++) for (let x = 0; x < 9; x++) p(x, y, PAL.rock[(x + y) % 3 === 0 ? 2 : x < 5 ? 4 : 3]);
+    for (let x = 1; x < 8; x++) p(x, 7, PAL.water[0]);
+  });
+}
+
+function workshop() {
+  return makeSprite(18, 12, 9, 11, p => {
+    for (let y = 0; y < 4; y++) for (let x = y; x < 18; x++) p(x, y, PAL.thatch[y === 3 ? 1 : x < 9 ? 4 : 2]);
+    for (let y = 4; y < 12; y++) { p(3, y, PAL.bark[3]); p(16, y, PAL.bark[2]); }
+    for (let y = 4; y < 12; y++) for (let x = 12; x < 16; x++) p(x, y, PAL.bark[(x + y) % 2 ? 4 : 3]);
+    for (let x = 5; x < 11; x++) p(x, 8, PAL.bark[5]);
+    p(5, 9, PAL.bark[2]); p(5, 10, PAL.bark[2]); p(10, 9, PAL.bark[2]); p(10, 10, PAL.bark[2]);
+    for (let x = 6; x < 10; x++) p(x, 7, PAL.bark[4]);
+    for (let x = 0; x < 18; x++) p(x, 11, PAL.soil[2]);
+  });
+}
+
+function rack() {
+  return makeSprite(11, 8, 5, 7, p => {
+    for (let y = 0; y < 8; y++) { p(0, y, PAL.bark[3]); p(10, y, PAL.bark[2]); }
+    for (let x = 0; x < 11; x++) p(x, 0, PAL.bark[4]);
+    for (const x of [2, 4, 6, 8]) { p(x, 1, PAL.soil[x % 4 ? 4 : 3]); p(x, 2, PAL.soil[x % 4 ? 3 : 2]); p(x, 3, PAL.water[x % 4 ? 3 : 4]); }
+  });
+}
+
+function smithy(t) {
+  return makeSprite(16, 13, 8, 12, p => {
+    for (let y = 0; y < 5; y++) { const inset = Math.max(0, 2 - y); for (let x = inset; x < 16 - inset; x++) p(x, y, PAL.thatch[y === 4 ? 1 : x < 8 ? 4 : 2]); }
+    p(12, 0, PAL.rock[2]); p(12, -1, PAL.rock[3]);
+    for (let y = 5; y < 13; y++) for (let x = 1; x < 15; x++) p(x, y, PAL.rock[(x * 3 + y) % 5 === 0 ? 2 : x < 9 ? 4 : 3]);
+    for (let y = 7; y < 13; y++) for (let x = 3; x < 9; x++) p(x, y, '#1a1418');
+    const glow = t ? 4 : 3;
+    p(4, 10, PAL.ember[glow]); p(5, 10, PAL.ember[glow + 1]); p(4, 11, PAL.ember[2]); p(5, 11, PAL.ember[3]); p(6, 11, PAL.ember[1]);
+    p(7, 11, PAL.rock[1]); p(8, 10, PAL.rock[2]); p(7, 10, PAL.rock[2]);
+  });
+}
+
+function child(tunic, frame) {
+  return makeSprite(3, 6, 1, 5, p => {
+    p(1, 0, '#4a3428'); p(0, 1, '#e2b48c'); p(1, 1, '#e8c09a'); p(2, 1, '#c8966e');
+    for (let y = 2; y < 4; y++) for (let x = 0; x < 3; x++) p(x, y, tunic);
+    if (frame) { p(0, 4, '#3a3030'); p(2, 5, '#2a2228'); } else { p(0, 5, '#2a2228'); p(2, 4, '#3a3030'); p(2, 5, '#2a2228'); }
+  });
+}
+
 function buildSprites() {
   const S = {};
   S.broad = [];
@@ -285,7 +338,7 @@ function buildSprites() {
   S.logs = [];
   for (let n = 0; n <= 12; n++) S.logs.push(logPile(n));
   S.basket = [basket(false), basket(true)];
-  S.villager = TUNICS.map(t => ['', 'log', 'berry', 'water', 'stone'].map(c => [villager(t, 0, c), villager(t, 1, c)]));
+  S.villager = TUNICS.map(t => ['', 'log', 'berry', 'water', 'stone', 'pack'].map(c => [villager(t, 0, c), villager(t, 1, c)]));
   S.fire = [0, 0.13, 0.26].map(fireSprite);
   S.stage = [0, 1, 2, 3].map(cottageStage);
   S.boulder = [boulder(1, true), boulder(2, false), boulder(3, true), boulder(4, false)];
@@ -294,5 +347,10 @@ function buildSprites() {
   S.flagAxe = markFlag('#e0603a');
   S.flagPick = markFlag('#e8c048');
   S.ring = selectRing();
+  S.well = well();
+  S.workshop = workshop();
+  S.rack = rack();
+  S.smithy = [smithy(0), smithy(1)];
+  S.child = TUNICS.map(t => [child(t, 0), child(t, 1)]);
   return S;
 }

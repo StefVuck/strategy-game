@@ -117,3 +117,33 @@ table.arc tr:first-child td { border-top: none; }
 #card .bars .rest { background: #6a8ac0; }
 #card .task { margin-top: 8px; font-weight: 600; }
 #card .thought { font-style: italic; color: var(--ink-soft); }
+
+#labour {
+  position: fixed; right: 20px; top: 84px; z-index: 3; width: 300px; opacity: 0; pointer-events: none;
+  background: var(--paper); border: 1px solid var(--paper-edge); border-radius: 4px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); padding: 12px 14px; font-size: 15px;
+  transition: opacity 0.3s;
+}
+#labour h4 { margin: 0 0 6px; font: 20px "IM Fell English SC", Georgia, serif; color: var(--accent); font-weight: normal; }
+#labour table { width: 100%; border-collapse: collapse; }
+#labour th { text-align: left; font-weight: normal; padding: 3px 0; }
+#labour td { padding: 3px 0; white-space: nowrap; }
+#labour td:last-child { text-align: right; }
+#labour .who i { display: inline-block; width: 9px; height: 12px; margin-right: 2px; border-radius: 2px; vertical-align: middle; }
+#labour b { display: inline-block; width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+#labour button {
+  width: 26px; height: 26px; border: 1px solid var(--paper-edge); background: #fbf3dc; border-radius: 4px;
+  font: 600 16px Georgia, serif; color: var(--ink); cursor: pointer;
+}
+#labour button:hover { background: #fff; }
+#labour button:focus-visible { outline: 2px solid var(--accent); }
+#labour p { margin: 8px 0 0; font-size: 13px; font-style: italic; color: var(--ink-soft); }
+
+.tree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; margin: 8px 0 14px; font-size: 14px; }
+.tree div { padding: 5px 7px; border-radius: 4px; border: 1px dashed rgba(90, 74, 68, 0.35); color: var(--ink-soft); line-height: 1.2; }
+.tree div.on { border: 1px solid #8a6a3a; background: rgba(216, 168, 72, 0.22); color: var(--ink); }
+.tree div small { display: block; font-size: 12px; font-style: italic; }
+.tree h5 { margin: 0; font: 15px "IM Fell English SC", Georgia, serif; font-weight: normal; color: var(--accent); }
+.rules { margin: 8px 0 14px; padding: 0; list-style: none; font-size: 15px; }
+.rules li { background: rgba(255, 252, 240, 0.7); border: 1px solid var(--paper-edge); border-left: 4px solid #6a8ac0; border-radius: 3px; padding: 6px 10px; margin-bottom: 6px; }
+.rules li b { font-variant: small-caps; color: #3a5a8a; }
