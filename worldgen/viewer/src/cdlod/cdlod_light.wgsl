@@ -262,6 +262,8 @@ fn light_px(px: vec2<i32>, size: vec2<i32>) -> vec4<f32> {
     let lp = select(px, pixel_of(dab.xyz, size), dab.w > 0.5);
 
     let dl = textureLoad(g_depth, lp, 0);
+    // Metres along the view ray per unit of depth, so depth tests mean the same at every zoom.
+    let depth_m = length((u.inv_view_proj * vec4<f32>(0.0, 0.0, 1.0, 0.0)).xyz);
     let n = normalize(nk.xyz * 2.0 - 1.0);
     let ltone = tone;
     let contact = clamp(g.a, 0.0, 0.48);
@@ -325,7 +327,7 @@ fn light_px(px: vec2<i32>, size: vec2<i32>) -> vec4<f32> {
             let q = clamp(lp + nb[k], vec2<i32>(0), size - 1);
             let dq = textureLoad(g_depth, q, 0);
             let nq = normal_at(q, size);
-            if dq < 1.0 && abs(dq - dl) < 0.004 && abs(nq.w - surf_class) < 0.01 {
+            if dq < 1.0 && abs(dq - dl) * depth_m < SAME_SURFACE_M && abs(nq.w - surf_class) < 0.01 {
                 nsum += normalize(nq.xyz * 2.0 - 1.0);
             }
         }
@@ -345,8 +347,8 @@ fn light_px(px: vec2<i32>, size: vec2<i32>) -> vec4<f32> {
             let back = clamp(lp - offs[k] * ART_PX, vec2<i32>(0), size - 1);
             let dq = textureLoad(g_depth, q, 0);
             let db = textureLoad(g_depth, back, 0);
-            let behind = dq - dl > 0.0024;
-            let thick = abs(db - dl) < 0.0012 && normal_at(back, size).w > 0.84;
+            let behind = (dq - dl) * depth_m > OUTLINE_BEHIND_M;
+            let thick = abs(db - dl) * depth_m < OUTLINE_THICK_M && normal_at(back, size).w > 0.84;
             // Screen offset with y up.
             let o = vec2<f32>(f32(offs[k].x), -f32(offs[k].y));
             if behind && thick && dot(o, sun2) < OUTLINE_SUN_SIDE {

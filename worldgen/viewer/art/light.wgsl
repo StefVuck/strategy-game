@@ -40,6 +40,14 @@ const GROUND_FLOOR_LEVEL: f32 = 0.75;
 // engine reports a silhouette edge where (edge direction . sun on screen) is under
 // OUTLINE_SUN_SIDE and the thing is at least two pixels thick there.
 const OUTLINE_SUN_SIDE: f32 = 0.1;
+// An edge is a silhouette when what shows beside it lies at least OUTLINE_BEHIND_M further
+// along the view, and the thing counts as two pixels thick when the next dab inwards lies
+// within OUTLINE_THICK_M of the edge. Neighbouring dabs within SAME_SURFACE_M share one broad
+// light. In metres, so they hold at every zoom (as raw depth they were 40, 20 and 67 m at
+// 300 m half-width and grew with the view).
+const OUTLINE_BEHIND_M: f32 = 40.0;
+const OUTLINE_THICK_M: f32 = 20.0;
+const SAME_SURFACE_M: f32 = 67.0;
 const OUTLINE_DROP: f32 = 1.6;
 const OUTLINE_MAX_LEVEL: f32 = 1.0;
 // Crag lip (pixel-art rule): a sunlit rim one dab thick where rock breaks over an edge. The
